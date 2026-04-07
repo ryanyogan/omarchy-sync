@@ -1,0 +1,15 @@
+=== RUN   TestBootstrap_EmptyHome
+ok
+2026/04/07 12:36:35 reload: kitty not running, skipping signal
+--- PASS: TestBootstrap_EmptyHome (0.10s)
+=== RUN   TestBootstrap_ExistingConfigs_Overwritten
+2026/04/07 12:36:35 Overwriting /tmp/TestBootstrap_ExistingConfigs_Overwritten1223253141/003/.bashrc with synced version
+2026/04/07 12:36:35 Overwriting /tmp/TestBootstrap_ExistingConfigs_Overwritten1223253141/003/.config/hypr/bindings.conf with synced version
+ok
+--- PASS: TestBootstrap_ExistingConfigs_Overwritten (0.07s)
+=== RUN   TestExtractToken
+--- PASS: TestExtractToken (0.00s)
+=== RUN   TestWriteConfig
+--- PASS: TestWriteConfig (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/bootstrap	0.170s

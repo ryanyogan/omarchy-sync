@@ -374,3 +374,14 @@ func (g *Git) DiffNameOnly(from, to string) ([]string, error) {
 func (g *Git) StatusRaw() (string, error) {
 	return g.run("status", "--porcelain")
 }
+
+// RmCached removes a file from the index without deleting it from the working tree.
+func (g *Git) RmCached(path string) (string, error) {
+	return g.run("rm", "--cached", path)
+}
+
+// ResetHead resets the index to HEAD (unstages all).
+func (g *Git) ResetHead() error {
+	_, err := g.run("reset", "HEAD")
+	return err
+}

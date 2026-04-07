@@ -899,7 +899,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 8. 3-Way Merge Engine + Conflict Branch
+- [x] 8. 3-Way Merge Engine + Conflict Branch
 
   **What to do**:
   - Create `internal/merge/` package
@@ -1009,7 +1009,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 9. fsnotify Watcher + Debounce + Loop Suppression
+- [x] 9. fsnotify Watcher + Debounce + Loop Suppression
 
   **What to do**:
   - Create `internal/watcher/` package
@@ -1122,7 +1122,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 10. Config Reload Dispatcher
+- [x] 10. Config Reload Dispatcher
 
   **What to do**:
   - Create `internal/reload/` package
@@ -1208,7 +1208,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 11. omarchy-update Handler + Post-Update Hook
+- [x] 11. omarchy-update Handler + Post-Update Hook
 
   **What to do**:
   - Create `internal/update/` package
