@@ -37,6 +37,15 @@
       "agent": "Sisyphus-Junior",
       "category": "deep",
       "updated_at": "2026-04-07T17:26:57.209Z"
+    },
+    "todo:12": {
+      "task_key": "todo:12",
+      "task_label": "12",
+      "task_title": "Daemon State Machine — Outbound + Inbound Flows",
+      "session_id": "ses_2970069acffeSeabgf34QuL2Od",
+      "agent": "Sisyphus-Junior",
+      "category": "deep",
+      "updated_at": "2026-04-07T17:38:20.237Z"
     }
   }
 }

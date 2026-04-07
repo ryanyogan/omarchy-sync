@@ -1,0 +1,7 @@
+=== Push test (from go test) ===
+=== RUN   TestPushChangesCommitted
+--- PASS: TestPushChangesCommitted (0.05s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/cmd	0.055s
+=== Build ===
+build: ok
