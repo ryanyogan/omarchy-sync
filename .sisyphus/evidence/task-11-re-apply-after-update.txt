@@ -1,0 +1,26 @@
+=== RUN   TestCheckAndReapply_ResetsDetected
+--- PASS: TestCheckAndReapply_ResetsDetected (0.00s)
+=== RUN   TestCheckAndReapply_AlreadyMatches
+--- PASS: TestCheckAndReapply_AlreadyMatches (0.00s)
+=== RUN   TestCheckAndReapply_MultipleFiles
+--- PASS: TestCheckAndReapply_MultipleFiles (0.00s)
+=== RUN   TestLocalMatchesRepo_IdenticalFiles
+--- PASS: TestLocalMatchesRepo_IdenticalFiles (0.00s)
+=== RUN   TestLocalMatchesRepo_DifferentFiles
+--- PASS: TestLocalMatchesRepo_DifferentFiles (0.00s)
+=== RUN   TestLocalMatchesRepo_RepoFileMissing
+--- PASS: TestLocalMatchesRepo_RepoFileMissing (0.00s)
+=== RUN   TestLocalMatchesRepo_LocalFileMissing
+--- PASS: TestLocalMatchesRepo_LocalFileMissing (0.00s)
+=== RUN   TestInstallPostUpdateHook_WritesScript
+--- PASS: TestInstallPostUpdateHook_WritesScript (0.00s)
+=== RUN   TestInstallPostUpdateHook_SkipsIfExists
+--- PASS: TestInstallPostUpdateHook_SkipsIfExists (0.00s)
+=== RUN   TestSignalFilePath
+--- PASS: TestSignalFilePath (0.00s)
+=== RUN   TestCheckAndReapply_LocalFileMissing_CreatesIt
+--- PASS: TestCheckAndReapply_LocalFileMissing_CreatesIt (0.00s)
+=== RUN   TestCheckAndReapply_RepoFileMissing_Skips
+--- PASS: TestCheckAndReapply_RepoFileMissing_Skips (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/update	0.004s

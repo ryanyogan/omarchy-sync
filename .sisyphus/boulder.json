@@ -28,6 +28,15 @@
       "agent": "Sisyphus-Junior",
       "category": "deep",
       "updated_at": "2026-04-07T17:15:58.064Z"
+    },
+    "todo:8": {
+      "task_key": "todo:8",
+      "task_label": "8",
+      "task_title": "3-Way Merge Engine + Conflict Branch",
+      "session_id": "ses_297083014ffesFgAB6kLPR89Gz",
+      "agent": "Sisyphus-Junior",
+      "category": "deep",
+      "updated_at": "2026-04-07T17:26:57.209Z"
     }
   }
 }

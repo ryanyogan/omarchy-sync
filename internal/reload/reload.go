@@ -32,8 +32,50 @@ type Dispatcher struct {
 	HomeDir string
 }
 
+var reloadComponentFunc = (*Dispatcher).reloadComponent
+
 func New(homeDir string) *Dispatcher {
 	return &Dispatcher{HomeDir: homeDir}
+}
+
+func (d *Dispatcher) ReloadForPathsWithHook(changedPaths []string, runHook bool) []error {
+	componentSet := make(map[domain.Component]bool)
+	componentFiles := make(map[domain.Component][]string)
+	for _, p := range changedPaths {
+		comp := d.ComponentForPath(p)
+		componentSet[comp] = true
+		componentFiles[comp] = append(componentFiles[comp], p)
+	}
+
+	var errs []error
+
+	ordered := []domain.Component{domain.ComponentHyprland, domain.ComponentWaybar}
+	for _, comp := range ordered {
+		if componentSet[comp] {
+			if err := reloadComponentFunc(d, comp, componentFiles[comp]); err != nil {
+				errs = append(errs, err...)
+			}
+			delete(componentSet, comp)
+		}
+	}
+
+	for comp := range componentSet {
+		if err := reloadComponentFunc(d, comp, componentFiles[comp]); err != nil {
+			errs = append(errs, err...)
+		}
+	}
+
+	if runHook {
+		hookPath := filepath.Join(d.HomeDir, ".config", "omarchy", "hooks", "post-sync")
+		if info, err := os.Stat(hookPath); err == nil && !info.IsDir() && info.Mode()&0111 != 0 {
+			args := append([]string{"post-sync"}, changedPaths...)
+			if err := runCommand(hookPath, args...); err != nil {
+				errs = append(errs, fmt.Errorf("post-sync hook: %w", err))
+			}
+		}
+	}
+
+	return errs
 }
 
 // ReloadForPaths deduplicates changed paths by component, executes reloads
@@ -167,7 +209,6 @@ func runShellCommand(cmdStr string) error {
 	return cmd.Run()
 }
 
-// runCommand runs an executable with args directly
 func runCommand(name string, args ...string) error {
 	cmd := exec.Command(name, args...)
 	cmd.Stdout = os.Stdout
