@@ -53,6 +53,7 @@ func init() {
 	rootCmd.AddCommand(configCmd)
 	rootCmd.AddCommand(daemonCmd)
 	rootCmd.AddCommand(rmCmd)
+	rootCmd.AddCommand(serviceCmd)
 }
 
 // resolveHome returns the home directory (from flag or $HOME).

@@ -1,0 +1,31 @@
+=== RUN   TestServiceFileContent
+--- PASS: TestServiceFileContent (0.00s)
+=== RUN   TestServiceFilePath
+--- PASS: TestServiceFilePath (0.00s)
+=== RUN   TestInstallService
+--- PASS: TestInstallService (0.21s)
+=== RUN   TestUninstallService
+--- PASS: TestUninstallService (0.41s)
+=== RUN   TestInstallCreatesDirectory
+--- PASS: TestInstallCreatesDirectory (0.22s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/service	0.841s
+Install, uninstall, or check the status of the omarchy-sync systemd user service.
+
+Usage:
+  omarchy-sync service [command]
+
+Available Commands:
+  install     Install and enable the systemd user service
+  status      Show service status
+  uninstall   Disable and remove the systemd user service
+
+Flags:
+  -h, --help   help for service
+
+Global Flags:
+      --home string       home directory
+      --manifest string   path to manifest.toml
+      --repo string       path to sync repo
+
+Use "omarchy-sync service [command] --help" for more information about a command.

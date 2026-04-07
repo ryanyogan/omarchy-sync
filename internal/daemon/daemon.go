@@ -13,6 +13,7 @@ import (
 	"github.com/basecamp/omarchy-sync/internal/manifest"
 	"github.com/basecamp/omarchy-sync/internal/merge"
 	"github.com/basecamp/omarchy-sync/internal/reload"
+	"github.com/basecamp/omarchy-sync/internal/service"
 	syncp "github.com/basecamp/omarchy-sync/internal/sync"
 	"github.com/basecamp/omarchy-sync/internal/update"
 	"github.com/basecamp/omarchy-sync/internal/watcher"
@@ -108,6 +109,9 @@ func (d *Daemon) Run() error {
 	d.startOutboundLoop()
 	d.startInboundLoop()
 	d.startUpdateSignalWatcher()
+	d.startWatchdogLoop()
+
+	service.NotifyReady()
 
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGTERM, syscall.SIGINT)
@@ -119,6 +123,8 @@ func (d *Daemon) Run() error {
 		log.Printf("stop requested, shutting down")
 	}
 
+	service.NotifyStopping()
+
 	return nil
 }
 
@@ -128,6 +134,24 @@ func (d *Daemon) Stop() {
 	default:
 		close(d.stop)
 	}
+}
+
+func (d *Daemon) startWatchdogLoop() {
+	if !service.WatchdogEnabled() {
+		return
+	}
+	go func() {
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-d.stop:
+				return
+			case <-ticker.C:
+				service.NotifyWatchdog()
+			}
+		}
+	}()
 }
 
 func (d *Daemon) initialSync() error {
