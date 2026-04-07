@@ -1,0 +1,14 @@
+=== RUN   TestCleanFastForward
+--- PASS: TestCleanFastForward (0.09s)
+=== RUN   TestClean3WayMerge
+--- PASS: TestClean3WayMerge (0.09s)
+=== RUN   TestConflict_CreatesBranchPreservesOurs
+--- PASS: TestConflict_CreatesBranchPreservesOurs (0.11s)
+=== RUN   TestDiverged
+--- PASS: TestDiverged (0.09s)
+=== RUN   TestListConflictBranches
+--- PASS: TestListConflictBranches (0.16s)
+=== RUN   TestExtractConflictedFiles
+--- PASS: TestExtractConflictedFiles (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/merge	0.538s

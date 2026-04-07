@@ -511,7 +511,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 4. TOML Manifest Parser + Validation + Path Resolution
+- [x] 4. TOML Manifest Parser + Validation + Path Resolution
 
   **What to do**:
   - Create `internal/manifest/` package
@@ -621,7 +621,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 5. Git Operations Layer — CLI Wrapper
+- [x] 5. Git Operations Layer — CLI Wrapper
 
   **What to do**:
   - Create `internal/gitops/` package
@@ -725,7 +725,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 6. File Sync Engine — Atomic Writes + Permissions
+- [x] 6. File Sync Engine — Atomic Writes + Permissions
 
   **What to do**:
   - Create `internal/sync/` package
@@ -819,7 +819,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 7. Package List Capture + Diff
+- [x] 7. Package List Capture + Diff
 
   **What to do**:
   - Create `internal/packages/` package

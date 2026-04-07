@@ -1,0 +1,14 @@
+=== RUN   TestDebounceCollapsesTwoRapidWrites
+--- PASS: TestDebounceCollapsesTwoRapidWrites (0.80s)
+=== RUN   TestEditorAtomicSave
+--- PASS: TestEditorAtomicSave (0.26s)
+=== RUN   TestLoopSuppression
+--- PASS: TestLoopSuppression (0.55s)
+=== RUN   TestTempFileIgnored
+--- PASS: TestTempFileIgnored (0.55s)
+=== RUN   TestNewDirectoryWatched
+--- PASS: TestNewDirectoryWatched (0.35s)
+=== RUN   TestShouldIgnorePatterns
+--- PASS: TestShouldIgnorePatterns (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/watcher	2.517s

@@ -330,3 +330,47 @@ func (g *Git) HeadHash() (string, error) {
 	}
 	return strings.TrimSpace(out), nil
 }
+
+// Merge attempts to merge the given ref into the current branch.
+// Returns the merge output (useful for parsing changed files).
+func (g *Git) Merge(ref string) (string, error) {
+	return g.run("merge", ref)
+}
+
+// MergeOurs merges with -X ours strategy (take our version for conflicts).
+func (g *Git) MergeOurs(ref string) (string, error) {
+	return g.run("merge", "-X", "ours", ref)
+}
+
+// MergeAbort aborts an in-progress merge.
+func (g *Git) MergeAbort() error {
+	_, err := g.run("merge", "--abort")
+	return err
+}
+
+// ResetHard resets the working tree and index to the given ref.
+func (g *Git) ResetHard(ref string) error {
+	_, err := g.run("reset", "--hard", ref)
+	return err
+}
+
+// DiffNameOnly returns the list of files changed between two refs.
+func (g *Git) DiffNameOnly(from, to string) ([]string, error) {
+	out, err := g.run("diff", "--name-only", from, to)
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, line := range strings.Split(out, "\n") {
+		name := strings.TrimSpace(line)
+		if name != "" {
+			files = append(files, name)
+		}
+	}
+	return files, nil
+}
+
+// StatusRaw returns the raw output of git status --porcelain.
+func (g *Git) StatusRaw() (string, error) {
+	return g.run("status", "--porcelain")
+}
