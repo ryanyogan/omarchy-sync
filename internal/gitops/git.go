@@ -295,6 +295,12 @@ func (g *Git) BranchExists(name string) bool {
 	return err == nil
 }
 
+// BranchDelete deletes a branch.
+func (g *Git) BranchDelete(name string) error {
+	_, err := g.run("branch", "-D", name)
+	return err
+}
+
 // Checkout switches to the given branch.
 func (g *Git) Checkout(branch string) error {
 	_, err := g.run("checkout", branch)
@@ -384,4 +390,13 @@ func (g *Git) RmCached(path string) (string, error) {
 func (g *Git) ResetHead() error {
 	_, err := g.run("reset", "HEAD")
 	return err
+}
+
+// RevParse returns the commit hash for the given ref.
+func (g *Git) RevParse(ref string) (string, error) {
+	out, err := g.run("rev-parse", ref)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(out), nil
 }

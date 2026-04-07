@@ -1,7 +1,7 @@
 package daemon
 
 import (
-	"log"
+	"log/slog"
 	"os"
 	"time"
 
@@ -9,6 +9,9 @@ import (
 )
 
 func (d *Daemon) pollAndApply() error {
+	d.gitMu.Lock()
+	defer d.gitMu.Unlock()
+
 	result, err := d.merger.Pull()
 	if err != nil {
 		return err
@@ -31,19 +34,22 @@ func (d *Daemon) pollAndApply() error {
 		homePaths := d.changedHomePaths(result.ChangedFiles)
 		errs := d.reloader.ReloadForPaths(homePaths)
 		for _, e := range errs {
-			log.Printf("reload error: %v", e)
+			slog.Error("reload failed", "error", e)
 		}
 
-		log.Printf("inbound: applied %d changed files", len(result.ChangedFiles))
+		slog.Info("inbound sync applied", "count", len(result.ChangedFiles))
 	}
 
 	return nil
 }
 
 func (d *Daemon) startInboundLoop() {
+	d.wg.Add(1)
 	go func() {
+		defer d.wg.Done()
 		ticker := time.NewTicker(d.config.PollInterval)
 		defer ticker.Stop()
+		bo := newBackoff(10*time.Second, 5*time.Minute)
 
 		for {
 			select {
@@ -51,7 +57,14 @@ func (d *Daemon) startInboundLoop() {
 				return
 			case <-ticker.C:
 				if err := d.pollAndApply(); err != nil {
-					log.Printf("inbound poll error: %v", err)
+					slog.Error("inbound poll failed", "error", err)
+					select {
+					case <-d.stop:
+						return
+					case <-time.After(bo.next()):
+					}
+				} else {
+					bo.reset()
 				}
 			}
 		}
@@ -59,7 +72,9 @@ func (d *Daemon) startInboundLoop() {
 }
 
 func (d *Daemon) startUpdateSignalWatcher() {
+	d.wg.Add(1)
 	go func() {
+		defer d.wg.Done()
 		ticker := time.NewTicker(2 * time.Second)
 		defer ticker.Stop()
 
@@ -74,8 +89,9 @@ func (d *Daemon) startUpdateSignalWatcher() {
 					continue
 				}
 
-				log.Printf("update signal detected, re-applying configs")
+				slog.Info("update signal detected, re-applying configs")
 
+				d.gitMu.Lock()
 				allPaths := d.manifest.AllPaths()
 				repoPaths := make([]string, 0, len(allPaths))
 				for _, p := range allPaths {
@@ -86,17 +102,18 @@ func (d *Daemon) startUpdateSignalWatcher() {
 				}
 
 				reapplied, err := d.updater.CheckAndReapply(repoPaths)
+				d.gitMu.Unlock()
 				if err != nil {
-					log.Printf("update re-apply error: %v", err)
+					slog.Error("update re-apply failed", "error", err)
 				}
 
 				if len(reapplied) > 0 {
 					homePaths := d.changedHomePaths(reapplied)
 					errs := d.reloader.ReloadForPaths(homePaths)
 					for _, e := range errs {
-						log.Printf("reload error after update: %v", e)
+						slog.Error("reload failed after update", "error", e)
 					}
-					log.Printf("update: re-applied %d files", len(reapplied))
+					slog.Info("update re-applied files", "count", len(reapplied))
 				}
 
 				os.Remove(signalPath)

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/basecamp/omarchy-sync/internal/gitops"
 )
@@ -266,5 +267,145 @@ AA both-added.txt`
 		if !expected[f] {
 			t.Errorf("unexpected file %q", f)
 		}
+	}
+}
+
+func TestPruneConflictBranches_OldBranchesRemoved(t *testing.T) {
+	_, _, machineB := setupTestRepos(t)
+
+	gB := gitops.New(machineB)
+	gB.BranchCreate("conflicts/20200101-120000")
+	gB.BranchCreate("conflicts/20190615-080000")
+	gB.Checkout("main")
+
+	m := New(machineB)
+	pruned, err := m.PruneConflictBranches(24 * time.Hour)
+	if err != nil {
+		t.Fatalf("PruneConflictBranches: %v", err)
+	}
+
+	if len(pruned) != 2 {
+		t.Fatalf("expected 2 pruned branches, got %d: %v", len(pruned), pruned)
+	}
+
+	branches, _ := m.ListConflictBranches()
+	for _, b := range branches {
+		if b == "conflicts/20200101-120000" || b == "conflicts/20190615-080000" {
+			t.Errorf("branch %q should have been pruned", b)
+		}
+	}
+}
+
+func TestPruneConflictBranches_RecentBranchesKept(t *testing.T) {
+	_, _, machineB := setupTestRepos(t)
+
+	gB := gitops.New(machineB)
+	recentName := "conflicts/" + time.Now().Format("20060102-150405")
+	gB.BranchCreate(recentName)
+	gB.Checkout("main")
+
+	m := New(machineB)
+	pruned, err := m.PruneConflictBranches(30 * 24 * time.Hour)
+	if err != nil {
+		t.Fatalf("PruneConflictBranches: %v", err)
+	}
+
+	if len(pruned) != 0 {
+		t.Errorf("expected 0 pruned, got %d: %v", len(pruned), pruned)
+	}
+
+	branches, _ := m.ListConflictBranches()
+	found := false
+	for _, b := range branches {
+		if b == recentName {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("recent branch %q should still exist", recentName)
+	}
+}
+
+func TestPruneConflictBranches_MixedAges(t *testing.T) {
+	_, _, machineB := setupTestRepos(t)
+
+	gB := gitops.New(machineB)
+	oldBranch := "conflicts/20200301-100000"
+	recentBranch := "conflicts/" + time.Now().Format("20060102-150405")
+	gB.BranchCreate(oldBranch)
+	gB.BranchCreate(recentBranch)
+	gB.Checkout("main")
+
+	m := New(machineB)
+	pruned, err := m.PruneConflictBranches(30 * 24 * time.Hour)
+	if err != nil {
+		t.Fatalf("PruneConflictBranches: %v", err)
+	}
+
+	if len(pruned) != 1 {
+		t.Fatalf("expected 1 pruned, got %d: %v", len(pruned), pruned)
+	}
+	if pruned[0] != oldBranch {
+		t.Errorf("expected pruned branch %q, got %q", oldBranch, pruned[0])
+	}
+
+	branches, _ := m.ListConflictBranches()
+	for _, b := range branches {
+		if b == oldBranch {
+			t.Errorf("old branch %q should have been pruned", oldBranch)
+		}
+	}
+	foundRecent := false
+	for _, b := range branches {
+		if b == recentBranch {
+			foundRecent = true
+		}
+	}
+	if !foundRecent {
+		t.Errorf("recent branch %q should still exist", recentBranch)
+	}
+}
+
+func TestPruneConflictBranches_NoBranches(t *testing.T) {
+	_, _, machineB := setupTestRepos(t)
+
+	m := New(machineB)
+	pruned, err := m.PruneConflictBranches(24 * time.Hour)
+	if err != nil {
+		t.Fatalf("PruneConflictBranches: %v", err)
+	}
+
+	if len(pruned) != 0 {
+		t.Errorf("expected empty slice, got %v", pruned)
+	}
+}
+
+func TestPruneConflictBranches_InvalidTimestamp(t *testing.T) {
+	_, _, machineB := setupTestRepos(t)
+
+	gB := gitops.New(machineB)
+	gB.BranchCreate("conflicts/invalid-format")
+	gB.BranchCreate("conflicts/not-a-date")
+	gB.Checkout("main")
+
+	m := New(machineB)
+	pruned, err := m.PruneConflictBranches(24 * time.Hour)
+	if err != nil {
+		t.Fatalf("PruneConflictBranches: %v", err)
+	}
+
+	if len(pruned) != 0 {
+		t.Errorf("expected 0 pruned (invalid timestamps skipped), got %d: %v", len(pruned), pruned)
+	}
+
+	branches, _ := m.ListConflictBranches()
+	found := 0
+	for _, b := range branches {
+		if b == "conflicts/invalid-format" || b == "conflicts/not-a-date" {
+			found++
+		}
+	}
+	if found != 2 {
+		t.Errorf("expected both invalid branches to survive, found %d", found)
 	}
 }

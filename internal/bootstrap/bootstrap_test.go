@@ -196,3 +196,73 @@ func TestWriteConfig(t *testing.T) {
 		t.Errorf("config.toml should contain repo path, got:\n%s", content)
 	}
 }
+
+func TestWriteConfig_Permissions(t *testing.T) {
+	dir := t.TempDir()
+
+	err := WriteConfig(dir, "https://github.com/user/repo.git", "ghp_secret_token", "/tmp/repo")
+	if err != nil {
+		t.Fatalf("WriteConfig: %v", err)
+	}
+
+	configPath := filepath.Join(dir, "config.toml")
+	info, err := os.Stat(configPath)
+	if err != nil {
+		t.Fatalf("stat config.toml: %v", err)
+	}
+
+	if info.Mode().Perm() != 0600 {
+		t.Errorf("config.toml permissions = %o, want 0600", info.Mode().Perm())
+	}
+}
+
+func TestBootstrap_PartialResult_OnApplyFailure(t *testing.T) {
+	// Create repo with two files: one that will apply fine, one that will fail.
+	// Files are walked lexicographically, so "home/aaa.conf" applies before "home/zzz/nested.conf".
+	repoFiles := map[string]string{
+		"home/aaa.conf":        "first file",
+		"home/zzz/nested.conf": "second file",
+	}
+
+	bareDir := setupBareRemote(t, repoFiles)
+	fakeHome := t.TempDir()
+
+	// Create a regular file at fakeHome/zzz so that MkdirAll fails when
+	// ApplyFile tries to create fakeHome/zzz/ as a directory.
+	os.WriteFile(filepath.Join(fakeHome, "zzz"), []byte("blocker"), 0644)
+
+	result, err := Bootstrap(Config{
+		RepoURL:   bareDir,
+		HomeDir:   fakeHome,
+		RepoDir:   filepath.Join(fakeHome, ".local", "share", "omarchy-sync", "repo"),
+		ConfigDir: filepath.Join(fakeHome, ".config", "omarchy-sync"),
+	})
+
+	if err == nil {
+		t.Fatal("expected error from partial bootstrap, got nil")
+	}
+	if result == nil {
+		t.Fatal("expected partial result, got nil")
+	}
+	if len(result.AppliedFiles) == 0 {
+		t.Error("expected at least one file applied before failure")
+	}
+
+	// The first file should have been applied successfully
+	foundFirst := false
+	for _, f := range result.AppliedFiles {
+		if strings.Contains(f, "aaa.conf") {
+			foundFirst = true
+		}
+	}
+	if !foundFirst {
+		t.Errorf("expected aaa.conf in AppliedFiles, got %v", result.AppliedFiles)
+	}
+
+	// The failing file should NOT be in AppliedFiles
+	for _, f := range result.AppliedFiles {
+		if strings.Contains(f, "zzz/nested.conf") {
+			t.Error("zzz/nested.conf should not be in AppliedFiles since it failed")
+		}
+	}
+}

@@ -13,6 +13,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var (
+	pushDryRun bool
+)
+
 var pushCmd = &cobra.Command{
 	Use:   "push",
 	Short: "Push local changes to remote",
@@ -66,6 +70,14 @@ func runPush(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
+	if pushDryRun {
+		fmt.Fprintln(cmd.OutOrStdout(), "Dry-run: would push the following files:")
+		for _, f := range staged {
+			fmt.Fprintf(cmd.OutOrStdout(), "  %s\n", f)
+		}
+		return nil
+	}
+
 	hostname, _ := os.Hostname()
 	if hostname == "" {
 		hostname = "unknown"
@@ -88,4 +100,8 @@ func runPush(cmd *cobra.Command, args []string) error {
 
 	fmt.Fprintf(cmd.OutOrStdout(), "Pushed %d files\n", len(staged))
 	return nil
+}
+
+func init() {
+	pushCmd.Flags().BoolVar(&pushDryRun, "dry-run", false, "show what would be pushed without pushing")
 }

@@ -1,0 +1,46 @@
+version: 2
+
+project_name: omarchy-sync
+
+builds:
+  - id: omarchy-sync
+    main: ./main.go
+    binary: omarchy-sync
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -X github.com/basecamp/omarchy-sync/cmd.Version={{.Version}}
+
+archives:
+  - id: omarchy-sync
+    builds:
+      - omarchy-sync
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - internal/service/omarchy-sync.service
+
+checksum:
+  name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
+  algorithm: sha256
+
+changelog:
+  use: conventional
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - "^refactor:"
+      - "^style:"
+      - "^Merge pull request"
+      - "^Merge branch"

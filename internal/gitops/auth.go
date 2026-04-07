@@ -42,3 +42,11 @@ func (g *Git) ClearTokenAuth() error {
 	g.env = filtered
 	return nil
 }
+
+// CleanStaleAskpass removes the .git/askpass/ directory if it exists.
+// This handles the case where a previous daemon was killed with SIGKILL and left the token on disk.
+func (g *Git) CleanStaleAskpass() error {
+	askpassDir := filepath.Join(g.RepoPath, ".git", "askpass")
+	_ = os.RemoveAll(askpassDir)
+	return nil
+}

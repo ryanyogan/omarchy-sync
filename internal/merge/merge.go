@@ -109,3 +109,34 @@ func (m *Merger) ListConflictBranches() ([]string, error) {
 	}
 	return conflicts, nil
 }
+
+func (m *Merger) PruneConflictBranches(maxAge time.Duration) ([]string, error) {
+	branches, err := m.ListConflictBranches()
+	if err != nil {
+		return nil, err
+	}
+
+	var pruned []string
+	now := time.Now()
+
+	for _, branch := range branches {
+		parts := strings.SplitN(branch, "/", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		timestamp := parts[1]
+
+		branchTime, err := time.Parse("20060102-150405", timestamp)
+		if err != nil {
+			continue
+		}
+
+		if now.Sub(branchTime) > maxAge {
+			if err := m.git.BranchDelete(branch); err == nil {
+				pruned = append(pruned, branch)
+			}
+		}
+	}
+
+	return pruned, nil
+}

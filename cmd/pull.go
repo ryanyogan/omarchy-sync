@@ -13,6 +13,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var (
+	pullDryRun bool
+)
+
 var pullCmd = &cobra.Command{
 	Use:   "pull",
 	Short: "Pull remote changes and apply locally",
@@ -57,6 +61,17 @@ func runPull(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
+	if pullDryRun {
+		fmt.Fprintln(cmd.OutOrStdout(), "Dry-run: would apply the following files:")
+		for _, f := range result.ChangedFiles {
+			fmt.Fprintf(cmd.OutOrStdout(), "  %s\n", f)
+		}
+		if result.Conflicts != nil {
+			fmt.Fprintf(cmd.OutOrStdout(), "Conflicts would be saved to branch: %s\n", result.Conflicts.BranchName)
+		}
+		return nil
+	}
+
 	syncer := syncp.NewSyncer(homeDir, repoPath, int64(m.Settings.MaxFileSizeMB)*1024*1024)
 	if len(result.ChangedFiles) > 0 {
 		if err := syncer.ApplyAll(result.ChangedFiles); err != nil {
@@ -80,4 +95,8 @@ func runPull(cmd *cobra.Command, args []string) error {
 
 	fmt.Fprintf(cmd.OutOrStdout(), "Applied %d files\n", len(result.ChangedFiles))
 	return nil
+}
+
+func init() {
+	pullCmd.Flags().BoolVar(&pullDryRun, "dry-run", false, "show what would be pulled without applying")
 }

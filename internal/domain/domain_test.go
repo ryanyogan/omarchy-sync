@@ -25,13 +25,11 @@ func TestConfigHome(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			oldXDG := os.Getenv("XDG_CONFIG_HOME")
-			defer os.Setenv("XDG_CONFIG_HOME", oldXDG)
-
 			if tt.xdgValue == "" {
+				t.Setenv("XDG_CONFIG_HOME", "")
 				os.Unsetenv("XDG_CONFIG_HOME")
 			} else {
-				os.Setenv("XDG_CONFIG_HOME", tt.xdgValue)
+				t.Setenv("XDG_CONFIG_HOME", tt.xdgValue)
 			}
 
 			got := ConfigHome()
@@ -62,13 +60,11 @@ func TestDataHome(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			oldXDG := os.Getenv("XDG_DATA_HOME")
-			defer os.Setenv("XDG_DATA_HOME", oldXDG)
-
 			if tt.xdgValue == "" {
+				t.Setenv("XDG_DATA_HOME", "")
 				os.Unsetenv("XDG_DATA_HOME")
 			} else {
-				os.Setenv("XDG_DATA_HOME", tt.xdgValue)
+				t.Setenv("XDG_DATA_HOME", tt.xdgValue)
 			}
 
 			got := DataHome()

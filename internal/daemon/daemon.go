@@ -1,10 +1,11 @@
 package daemon
 
 import (
-	"log"
+	"log/slog"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"time"
 
@@ -41,6 +42,8 @@ type Daemon struct {
 	lockfile     *Lockfile
 	updateSignal chan struct{}
 	stop         chan struct{}
+	wg           sync.WaitGroup
+	gitMu        sync.Mutex
 }
 
 func New(cfg Config) (*Daemon, error) {
@@ -50,8 +53,7 @@ func New(cfg Config) (*Daemon, error) {
 
 	g := gitops.New(cfg.RepoDir)
 	hashTracker := syncp.NewHashTracker()
-	syncer := syncp.NewSyncer(cfg.HomeDir, cfg.RepoDir, domain.DefaultMaxFileSize)
-	syncer.HashTracker = hashTracker
+	syncer := syncp.NewSyncer(cfg.HomeDir, cfg.RepoDir, domain.DefaultMaxFileSize, hashTracker)
 
 	lockPath := filepath.Join(cfg.HomeDir, domain.LockfilePath)
 
@@ -78,6 +80,17 @@ func (d *Daemon) Run() error {
 	}
 	defer d.lockfile.Release()
 
+	if err := d.git.CleanStaleAskpass(); err != nil {
+		slog.Warn("failed to clean stale askpass", "error", err)
+	}
+
+	if d.config.AuthToken != "" {
+		if err := d.git.SetTokenAuth(d.config.AuthToken); err != nil {
+			return err
+		}
+		defer d.git.ClearTokenAuth()
+	}
+
 	m, err := manifest.Load(d.config.ManifestPath)
 	if err != nil {
 		return err
@@ -89,9 +102,9 @@ func (d *Daemon) Run() error {
 		debounceMs = int(domain.DefaultDebounceInterval / time.Millisecond)
 	}
 
-	log.Printf("initial pull to catch up with remote")
+	slog.Info("initial pull to catch up with remote")
 	if err := d.initialSync(); err != nil {
-		log.Printf("initial sync failed (continuing): %v", err)
+		slog.Warn("initial sync failed, continuing", "error", err)
 	}
 
 	watchPaths := m.AllPaths()
@@ -118,12 +131,14 @@ func (d *Daemon) Run() error {
 
 	select {
 	case sig := <-sigCh:
-		log.Printf("received %s, shutting down", sig)
+		slog.Info("received signal, shutting down", "signal", sig)
+		close(d.stop)
 	case <-d.stop:
-		log.Printf("stop requested, shutting down")
+		slog.Info("stop requested, shutting down")
 	}
 
 	service.NotifyStopping()
+	d.wg.Wait()
 
 	return nil
 }
@@ -140,7 +155,9 @@ func (d *Daemon) startWatchdogLoop() {
 	if !service.WatchdogEnabled() {
 		return
 	}
+	d.wg.Add(1)
 	go func() {
+		defer d.wg.Done()
 		ticker := time.NewTicker(30 * time.Second)
 		defer ticker.Stop()
 		for {
@@ -155,6 +172,9 @@ func (d *Daemon) startWatchdogLoop() {
 }
 
 func (d *Daemon) initialSync() error {
+	d.gitMu.Lock()
+	defer d.gitMu.Unlock()
+
 	result, err := d.merger.Pull()
 	if err != nil {
 		return err
@@ -166,7 +186,7 @@ func (d *Daemon) initialSync() error {
 		}
 		errs := d.reloader.ReloadForPaths(d.changedHomePaths(result.ChangedFiles))
 		for _, e := range errs {
-			log.Printf("reload error: %v", e)
+			slog.Error("reload failed", "error", e)
 		}
 	}
 
@@ -194,7 +214,7 @@ func (d *Daemon) notifyConflict(files []string) {
 	if len(files) > 1 {
 		msg += " (and others)"
 	}
-	log.Printf("CONFLICT: %s", msg)
+	slog.Warn("merge conflict detected", "detail", msg)
 
 	cmd := execCommand("notify-send", "Omarchy Sync", msg, "--icon=dialog-warning")
 	_ = cmd.Run()

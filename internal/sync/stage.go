@@ -19,12 +19,18 @@ type Syncer struct {
 }
 
 // NewSyncer creates a Syncer.
-func NewSyncer(homeDir, repoDir string, maxSize int64) *Syncer {
+func NewSyncer(homeDir, repoDir string, maxSize int64, hashTracker ...*HashTracker) *Syncer {
+	var ht *HashTracker
+	if len(hashTracker) > 0 && hashTracker[0] != nil {
+		ht = hashTracker[0]
+	} else {
+		ht = NewHashTracker()
+	}
 	return &Syncer{
 		HomeDir:     homeDir,
 		RepoDir:     repoDir,
 		MaxSize:     maxSize,
-		HashTracker: NewHashTracker(),
+		HashTracker: ht,
 	}
 }
 

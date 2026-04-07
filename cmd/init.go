@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/basecamp/omarchy-sync/internal/bootstrap"
 	"github.com/spf13/cobra"
@@ -18,7 +19,9 @@ var initCmd = &cobra.Command{
 		token, _ := bootstrap.ExtractToken(repoURL)
 		if token == "" {
 			if envToken := os.Getenv("OMARCHY_SYNC_TOKEN"); envToken != "" {
-				repoURL = fmt.Sprintf("https://%s@%s", envToken, repoURL[len("https://"):])
+				if strings.HasPrefix(repoURL, "https://") {
+					repoURL = fmt.Sprintf("https://%s@%s", envToken, repoURL[len("https://"):])
+				}
 			}
 		}
 

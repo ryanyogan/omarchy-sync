@@ -51,6 +51,9 @@ func (d *Debouncer) Stop() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
+	if d.stopped {
+		return
+	}
 	d.stopped = true
 	if d.timer != nil {
 		d.timer.Stop()

@@ -64,7 +64,11 @@ func (w *Watcher) Start() error {
 func (w *Watcher) Stop() {
 	w.fsw.Close()
 	w.debouncer.Stop()
-	close(w.done)
+	select {
+	case <-w.done:
+	default:
+		close(w.done)
+	}
 }
 
 // AddPath adds a new path to watch.
@@ -132,11 +136,11 @@ func addRecursive(fsw *fsnotify.Watcher, root string) error {
 	if !info.IsDir() {
 		return fsw.Add(filepath.Dir(root))
 	}
-	return filepath.Walk(root, func(path string, fi os.FileInfo, err error) error {
+	return filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if fi.IsDir() {
+		if d.IsDir() {
 			if ShouldIgnore(path) {
 				return filepath.SkipDir
 			}

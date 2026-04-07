@@ -1,8 +1,10 @@
 package sync
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	gosync "sync"
 	"testing"
 )
 
@@ -263,4 +265,82 @@ func TestApplyUpdatesHashTracker(t *testing.T) {
 	if !s.HashTracker.Matches(destPath) {
 		t.Error("HashTracker should match file written by ApplyFile")
 	}
+}
+
+func TestHashTrackerEvictionAtMax(t *testing.T) {
+	ht := NewHashTracker()
+	dir := t.TempDir()
+
+	for i := 0; i < 10001; i++ {
+		p := filepath.Join(dir, fmt.Sprintf("file-%d.conf", i))
+		os.WriteFile(p, []byte(fmt.Sprintf("content-%d", i)), 0644)
+		if err := ht.SetFromFile(p); err != nil {
+			t.Fatalf("SetFromFile(%d): %v", i, err)
+		}
+	}
+
+	evicted := 0
+	for i := 0; i < 10001; i++ {
+		p := filepath.Join(dir, fmt.Sprintf("file-%d.conf", i))
+		if !ht.Matches(p) {
+			evicted++
+		}
+	}
+
+	if evicted == 0 {
+		t.Error("expected at least one entry to be evicted after exceeding maxEntries")
+	}
+	if evicted > 10 {
+		t.Errorf("expected ~1 eviction, got %d (too many evictions)", evicted)
+	}
+}
+
+func TestHashTrackerDelete(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "deleteme.conf")
+	os.WriteFile(f, []byte("data"), 0644)
+
+	ht := NewHashTracker()
+	if err := ht.SetFromFile(f); err != nil {
+		t.Fatalf("SetFromFile: %v", err)
+	}
+
+	if !ht.Matches(f) {
+		t.Fatal("expected Matches=true after Set")
+	}
+
+	ht.Delete(f)
+
+	if ht.Matches(f) {
+		t.Error("expected Matches=false after Delete")
+	}
+}
+
+func TestHashTrackerConcurrentAccess(t *testing.T) {
+	ht := NewHashTracker()
+	dir := t.TempDir()
+
+	const goroutines = 50
+	const opsPerGoroutine = 100
+
+	for i := 0; i < goroutines; i++ {
+		p := filepath.Join(dir, fmt.Sprintf("concurrent-%d.conf", i))
+		os.WriteFile(p, []byte(fmt.Sprintf("data-%d", i)), 0644)
+	}
+
+	var wg gosync.WaitGroup
+
+	for i := 0; i < goroutines; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			p := filepath.Join(dir, fmt.Sprintf("concurrent-%d.conf", id))
+			for j := 0; j < opsPerGoroutine; j++ {
+				ht.Set(p, fmt.Sprintf("hash-%d-%d", id, j))
+				ht.Matches(p)
+			}
+		}(i)
+	}
+
+	wg.Wait()
 }

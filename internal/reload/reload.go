@@ -2,7 +2,7 @@ package reload
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -126,7 +126,7 @@ func (d *Dispatcher) reloadComponent(comp domain.Component, changedFiles []strin
 
 	cmds, ok := domain.ReloadCommands[comp]
 	if !ok {
-		log.Printf("reload: no commands defined for component %s", comp)
+		slog.Debug("no reload commands defined", "component", comp)
 		return nil
 	}
 
@@ -135,7 +135,7 @@ func (d *Dispatcher) reloadComponent(comp domain.Component, changedFiles []strin
 		if err := runShellCommand(cmdStr); err != nil {
 			// pkill failing means process isn't running — not an error
 			if strings.HasPrefix(cmdStr, "pkill") {
-				log.Printf("reload: %s not running (pkill returned error), continuing", comp)
+				slog.Debug("process not running, skipping pkill", "component", comp)
 				continue
 			}
 			errs = append(errs, fmt.Errorf("reload %s: %q: %w", comp, cmdStr, err))
@@ -156,13 +156,13 @@ func (d *Dispatcher) reloadAlacritty(changedFiles []string) []error {
 
 func (d *Dispatcher) reloadSignal(processName, signal string) []error {
 	if err := runShellCommand(fmt.Sprintf("pgrep %s > /dev/null 2>&1", processName)); err != nil {
-		log.Printf("reload: %s not running, skipping signal", processName)
+		slog.Debug("process not running, skipping signal", "process", processName)
 		return nil
 	}
 
 	if err := runCommand("killall", "-"+signal, processName); err != nil {
 		// Race: process may exit between pgrep and killall
-		log.Printf("reload: failed to signal %s: %v", processName, err)
+		slog.Warn("failed to signal process", "process", processName, "error", err)
 		return nil
 	}
 	return nil

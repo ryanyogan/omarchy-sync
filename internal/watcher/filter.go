@@ -24,10 +24,8 @@ func ShouldIgnore(absPath string) bool {
 		return true
 	}
 
-	for _, part := range strings.Split(absPath, string(filepath.Separator)) {
-		if part == ".git" {
-			return true
-		}
+	if strings.Contains(absPath, "/.git/") || strings.HasSuffix(absPath, "/.git") {
+		return true
 	}
 
 	for _, suf := range tempSuffixes {

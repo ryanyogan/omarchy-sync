@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -425,4 +426,159 @@ func TestErrorTypes(t *testing.T) {
 			t.Error("IsTimeout should return true")
 		}
 	})
+}
+
+func setupLocalRepo(t *testing.T) *Git {
+	t.Helper()
+	dir := t.TempDir()
+	g := New(dir)
+	if err := g.Init(); err != nil {
+		t.Fatalf("init: %v", err)
+	}
+	setupTestConfig(t, g)
+	return g
+}
+
+func TestCleanStaleAskpass_RemovesExistingDir(t *testing.T) {
+	g := setupLocalRepo(t)
+
+	askpassDir := filepath.Join(g.RepoPath, ".git", "askpass")
+	if err := os.MkdirAll(askpassDir, 0700); err != nil {
+		t.Fatalf("mkdir askpass: %v", err)
+	}
+	helperPath := filepath.Join(askpassDir, "helper.sh")
+	if err := os.WriteFile(helperPath, []byte("#!/bin/sh\necho secret\n"), 0700); err != nil {
+		t.Fatalf("write helper: %v", err)
+	}
+
+	if err := g.CleanStaleAskpass(); err != nil {
+		t.Fatalf("CleanStaleAskpass: %v", err)
+	}
+
+	if _, err := os.Stat(askpassDir); !os.IsNotExist(err) {
+		t.Fatalf("expected askpass dir to be removed, stat err: %v", err)
+	}
+}
+
+func TestCleanStaleAskpass_NoDirNoError(t *testing.T) {
+	g := setupLocalRepo(t)
+
+	askpassDir := filepath.Join(g.RepoPath, ".git", "askpass")
+	if _, err := os.Stat(askpassDir); !os.IsNotExist(err) {
+		t.Fatalf("precondition: askpass dir should not exist, stat err: %v", err)
+	}
+
+	if err := g.CleanStaleAskpass(); err != nil {
+		t.Fatalf("CleanStaleAskpass on missing dir: %v", err)
+	}
+}
+
+func TestSetTokenAuth_CreatesAskpass(t *testing.T) {
+	g := setupLocalRepo(t)
+
+	if err := g.SetTokenAuth("mytoken"); err != nil {
+		t.Fatalf("SetTokenAuth: %v", err)
+	}
+
+	helperPath := filepath.Join(g.RepoPath, ".git", "askpass", "helper.sh")
+	content, err := os.ReadFile(helperPath)
+	if err != nil {
+		t.Fatalf("read helper.sh: %v", err)
+	}
+	if !strings.Contains(string(content), "mytoken") {
+		t.Fatalf("helper.sh should contain token, got: %s", content)
+	}
+
+	info, err := os.Stat(helperPath)
+	if err != nil {
+		t.Fatalf("stat helper.sh: %v", err)
+	}
+	if info.Mode().Perm() != 0700 {
+		t.Fatalf("expected 0700 permissions, got %o", info.Mode().Perm())
+	}
+}
+
+func TestClearTokenAuth_RemovesAskpass(t *testing.T) {
+	g := setupLocalRepo(t)
+
+	if err := g.SetTokenAuth("mytoken"); err != nil {
+		t.Fatalf("SetTokenAuth: %v", err)
+	}
+
+	if err := g.ClearTokenAuth(); err != nil {
+		t.Fatalf("ClearTokenAuth: %v", err)
+	}
+
+	askpassDir := filepath.Join(g.RepoPath, ".git", "askpass")
+	if _, err := os.Stat(askpassDir); !os.IsNotExist(err) {
+		t.Fatalf("expected askpass dir removed after ClearTokenAuth, stat err: %v", err)
+	}
+
+	for _, e := range g.env {
+		if strings.HasPrefix(e, "GIT_ASKPASS=") || strings.HasPrefix(e, "GIT_TERMINAL_PROMPT=") {
+			t.Fatalf("env should not contain %s after ClearTokenAuth", e)
+		}
+	}
+}
+
+func TestRevParse_ReturnsHash(t *testing.T) {
+	g := setupLocalRepo(t)
+	commitFile(t, g, "file.txt", "content", "initial")
+
+	hash, err := g.RevParse("HEAD")
+	if err != nil {
+		t.Fatalf("RevParse HEAD: %v", err)
+	}
+	if len(hash) != 40 {
+		t.Fatalf("expected 40-char hex hash, got %d chars: %q", len(hash), hash)
+	}
+	for _, c := range hash {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			t.Fatalf("non-hex character %c in hash %q", c, hash)
+		}
+	}
+}
+
+func TestRevParse_InvalidRef(t *testing.T) {
+	g := setupLocalRepo(t)
+	commitFile(t, g, "file.txt", "content", "initial")
+
+	_, err := g.RevParse("nonexistent")
+	if err == nil {
+		t.Fatal("expected error for invalid ref, got nil")
+	}
+}
+
+func TestBranchDelete_ExistingBranch(t *testing.T) {
+	g := setupLocalRepo(t)
+	commitFile(t, g, "init.txt", "init", "initial")
+
+	if err := g.BranchCreate("to-delete"); err != nil {
+		t.Fatalf("branch create: %v", err)
+	}
+	if err := g.Checkout("main"); err != nil {
+		t.Fatalf("checkout main: %v", err)
+	}
+
+	if !g.BranchExists("to-delete") {
+		t.Fatal("precondition: branch should exist before delete")
+	}
+
+	if err := g.BranchDelete("to-delete"); err != nil {
+		t.Fatalf("BranchDelete: %v", err)
+	}
+
+	if g.BranchExists("to-delete") {
+		t.Fatal("branch should not exist after delete")
+	}
+}
+
+func TestBranchDelete_NonExistentBranch(t *testing.T) {
+	g := setupLocalRepo(t)
+	commitFile(t, g, "init.txt", "init", "initial")
+
+	err := g.BranchDelete("no-such-branch")
+	if err == nil {
+		t.Fatal("expected error deleting non-existent branch, got nil")
+	}
 }

@@ -2,7 +2,7 @@ package bootstrap
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -57,10 +57,10 @@ func Bootstrap(cfg Config) (*BootstrapResult, error) {
 	result := &BootstrapResult{}
 
 	dataDir := filepath.Dir(cfg.RepoDir)
-	if err := os.MkdirAll(dataDir, 0755); err != nil {
+	if err := os.MkdirAll(dataDir, 0o755); err != nil {
 		return nil, fmt.Errorf("creating data dir %s: %w", dataDir, err)
 	}
-	if err := os.MkdirAll(cfg.ConfigDir, 0755); err != nil {
+	if err := os.MkdirAll(cfg.ConfigDir, 0o755); err != nil {
 		return nil, fmt.Errorf("creating config dir %s: %w", cfg.ConfigDir, err)
 	}
 
@@ -82,7 +82,7 @@ func Bootstrap(cfg Config) (*BootstrapResult, error) {
 			if err != nil {
 				return nil, fmt.Errorf("reading repo manifest: %w", err)
 			}
-			if err := os.WriteFile(destManifest, data, 0644); err != nil {
+			if err := os.WriteFile(destManifest, data, 0o644); err != nil {
 				return nil, fmt.Errorf("writing manifest to config dir: %w", err)
 			}
 		}
@@ -105,13 +105,14 @@ func Bootstrap(cfg Config) (*BootstrapResult, error) {
 		if existing, err := os.ReadFile(destPath); err == nil {
 			repoContent, err2 := os.ReadFile(filepath.Join(cfg.RepoDir, rp))
 			if err2 == nil && string(existing) != string(repoContent) {
-				log.Printf("Overwriting %s with synced version", destPath)
+				slog.Info("overwriting with synced version", "path", destPath)
 				result.Conflicts = append(result.Conflicts, rp)
 			}
 		}
 
 		if err := syncer.ApplyFile(rp); err != nil {
-			return nil, fmt.Errorf("applying %s: %w", rp, err)
+			slog.Warn("bootstrap partially applied before failure", "count", len(result.AppliedFiles), "applied", result.AppliedFiles)
+			return result, fmt.Errorf("applying %s: %w", rp, err)
 		}
 		result.AppliedFiles = append(result.AppliedFiles, rp)
 		homePaths = append(homePaths, destPath)
@@ -123,14 +124,14 @@ func Bootstrap(cfg Config) (*BootstrapResult, error) {
 	dispatcher := reload.New(cfg.HomeDir)
 	if errs := dispatcher.ReloadForPaths(homePaths); len(errs) > 0 {
 		for _, e := range errs {
-			log.Printf("reload warning: %v", e)
+			slog.Warn("reload failed", "error", e)
 		}
 	}
 
 	signalPath := update.SignalFilePath(cfg.HomeDir)
 	handler := update.New(cfg.HomeDir, cfg.RepoDir, syncer, git)
 	if err := handler.InstallPostUpdateHook(signalPath); err != nil {
-		log.Printf("warning: failed to install post-update hook: %v", err)
+		slog.Warn("failed to install post-update hook", "error", err)
 	}
 
 	return result, nil
@@ -152,7 +153,7 @@ func WriteConfig(configDir, remoteURL, authToken, repoDir string) error {
 		RepoPath:  repoDir,
 	}
 
-	f, err := os.Create(configPath)
+	f, err := os.OpenFile(configPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
 		return fmt.Errorf("creating config file: %w", err)
 	}
@@ -190,11 +191,11 @@ func walkRepoHome(repoHomePath string) ([]string, error) {
 		return paths, nil
 	}
 
-	err := filepath.Walk(repoHomePath, func(path string, info os.FileInfo, err error) error {
+	err := filepath.WalkDir(repoHomePath, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if info.IsDir() {
+		if d.IsDir() {
 			return nil
 		}
 
@@ -240,7 +241,7 @@ func generateInstallCommands(pkgDir string) []string {
 
 	remote, err := packages.CaptureFromFiles(pacmanFile, aurFile, flatpakFile)
 	if err != nil {
-		log.Printf("warning: failed to read package files: %v", err)
+		slog.Warn("failed to read package files", "error", err)
 		return nil
 	}
 

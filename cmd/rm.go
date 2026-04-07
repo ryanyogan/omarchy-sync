@@ -43,12 +43,17 @@ func runRm(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("git rm --cached: %w", err)
 	}
 
+	preCommitHead, _ := git.RevParse("HEAD")
+
 	commitMsg := fmt.Sprintf("sync: remove %s from sync", absPath)
 	if _, err := git.Commit(commitMsg); err != nil {
 		return fmt.Errorf("git commit: %w", err)
 	}
 
 	if err := git.Push(); err != nil {
+		if preCommitHead != "" {
+			git.ResetHard(preCommitHead)
+		}
 		return fmt.Errorf("git push: %w", err)
 	}
 

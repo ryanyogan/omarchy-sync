@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 
@@ -10,10 +11,14 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// Version is set at build time via ldflags.
+var Version = "dev"
+
 var (
 	flagManifest string
 	flagRepo     string
 	flagHome     string
+	flagVerbose  bool
 )
 
 // SyncConfig holds the loaded configuration for CLI commands.
@@ -25,11 +30,20 @@ type SyncConfig struct {
 }
 
 var rootCmd = &cobra.Command{
-	Use:   "omarchy-sync",
-	Short: "Sync Omarchy desktop configuration across machines",
+	Use:     "omarchy-sync",
+	Short:   "Sync Omarchy desktop configuration across machines",
+	Version: Version,
 	Long: `omarchy-sync is a daemon and CLI for syncing Omarchy Linux desktop
 configuration via git. It watches for changes, commits them, and
 synchronizes across machines.`,
+	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+		level := slog.LevelInfo
+		if flagVerbose {
+			level = slog.LevelDebug
+		}
+		handler := slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})
+		slog.SetDefault(slog.New(handler))
+	},
 }
 
 // Execute is the main entry point for the CLI.
@@ -41,6 +55,7 @@ func Execute() {
 }
 
 func init() {
+	rootCmd.PersistentFlags().BoolVarP(&flagVerbose, "verbose", "v", false, "enable debug logging")
 	rootCmd.PersistentFlags().StringVar(&flagManifest, "manifest", "", "path to manifest.toml")
 	rootCmd.PersistentFlags().StringVar(&flagRepo, "repo", "", "path to sync repo")
 	rootCmd.PersistentFlags().StringVar(&flagHome, "home", "", "home directory")
@@ -53,7 +68,11 @@ func init() {
 	rootCmd.AddCommand(configCmd)
 	rootCmd.AddCommand(daemonCmd)
 	rootCmd.AddCommand(rmCmd)
+	rootCmd.AddCommand(conflictsCmd)
 	rootCmd.AddCommand(serviceCmd)
+	rootCmd.AddCommand(completionCmd)
+	rootCmd.AddCommand(logsCmd)
+	rootCmd.AddCommand(tuiCmd)
 }
 
 // resolveHome returns the home directory (from flag or $HOME).

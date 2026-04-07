@@ -11,14 +11,16 @@ import (
 // HashTracker tracks SHA-256 hashes of files the daemon last wrote.
 // Used by the watcher to suppress loop (don't re-commit daemon's own writes).
 type HashTracker struct {
-	mu     gosync.RWMutex
-	hashes map[string]string // absPath → hex SHA-256
+	mu         gosync.RWMutex
+	hashes     map[string]string // absPath → hex SHA-256
+	maxEntries int
 }
 
 // NewHashTracker creates a new HashTracker.
 func NewHashTracker() *HashTracker {
 	return &HashTracker{
-		hashes: make(map[string]string),
+		hashes:     make(map[string]string),
+		maxEntries: 10000,
 	}
 }
 
@@ -26,6 +28,13 @@ func NewHashTracker() *HashTracker {
 func (h *HashTracker) Set(absPath string, hash string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if len(h.hashes) >= h.maxEntries {
+		// Simple eviction: delete first key found
+		for k := range h.hashes {
+			delete(h.hashes, k)
+			break
+		}
+	}
 	h.hashes[absPath] = hash
 }
 

@@ -215,3 +215,95 @@ func TestShouldIgnorePatterns(t *testing.T) {
 		}
 	}
 }
+
+func TestShouldIgnoreComprehensive(t *testing.T) {
+	tests := []struct {
+		name   string
+		path   string
+		expect bool
+	}{
+		// .git path variations
+		{"GitInPathMiddle", "/home/user/.git/config", true},
+		{"GitAtEnd", "/home/user/repo/.git", true},
+		{"GitInDirName_NotDotGit", "/home/user/my-git-project/file.txt", false},
+		{"DotGitInFileName", "/home/user/.gitignore", false},
+		{"DotGitAsFolderOnly", "/home/user/.github/workflows/ci.yml", false},
+		{"DeepNestedGit", "/a/b/c/d/.git/objects/pack/data", true},
+
+		// Temp/editor file patterns
+		{"SwpFile", "/home/user/.config/file.swp", true},
+		{"SwoFile", "/home/user/.config/file.swo", true},
+		{"TildeBackup", "/home/user/.config/file~", true},
+		{"DSStore", "/home/user/.DS_Store", true},
+		{"OmarchySyncTmp", "/home/user/.config/test.omarchy-sync.tmp", true},
+		{"EmacsTempFile", "/home/user/.#lockfile", true},
+		{"BakFile", "/home/user/config.bak.2024", true},
+
+		// Legitimate files that must NOT be ignored
+		{"NormalConfigFile", "/home/user/.config/hypr/bindings.conf", false},
+		{"NormalDotfile", "/home/user/.bashrc", false},
+
+		// Edge: empty path
+		{"EmptyPath", "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := ShouldIgnore(tt.path)
+			if got != tt.expect {
+				t.Errorf("ShouldIgnore(%q) = %v, want %v", tt.path, got, tt.expect)
+			}
+		})
+	}
+}
+
+func TestIsDir_NonExistent(t *testing.T) {
+	if IsDir("/nonexistent/path/that/does/not/exist") {
+		t.Error("IsDir should return false for non-existent path")
+	}
+}
+
+func TestIsDir_RegularFile(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "regular.txt")
+	os.WriteFile(f, []byte("data"), 0644)
+	if IsDir(f) {
+		t.Error("IsDir should return false for a regular file")
+	}
+}
+
+func TestIsDir_Directory(t *testing.T) {
+	d := t.TempDir()
+	if !IsDir(d) {
+		t.Error("IsDir should return true for a directory")
+	}
+}
+
+func TestWatcher_StopIdempotent(t *testing.T) {
+	dir := t.TempDir()
+	w, err := New([]string{dir}, nil, testDebounceMs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Start(); err != nil {
+		t.Fatal(err)
+	}
+
+	w.Stop()
+
+	defer func() {
+		if r := recover(); r != nil {
+			t.Errorf("second Stop() panicked: %v", r)
+		}
+	}()
+	w.Stop()
+}
+
+func TestWatcher_EmptyPaths(t *testing.T) {
+	w, err := New([]string{}, nil, testDebounceMs)
+	if err != nil {
+		t.Fatalf("New with empty paths should succeed, got: %v", err)
+	}
+	if err := w.Start(); err != nil {
+		t.Fatalf("Start with empty paths should succeed, got: %v", err)
+	}
+	w.Stop()
+}

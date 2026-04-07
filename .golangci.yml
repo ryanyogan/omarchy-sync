@@ -1,0 +1,43 @@
+run:
+  timeout: 3m
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gosimple
+    - gocritic
+    - revive
+    - misspell
+    - prealloc
+    - unconvert
+    - bodyclose
+    - nilerr
+    - errorlint
+
+linters-settings:
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - performance
+    disabled-checks:
+      - hugeParam
+  revive:
+    rules:
+      - name: blank-imports
+      - name: exported
+        disabled: true
+      - name: unused-parameter
+  errcheck:
+    exclude-functions:
+      - (*os/exec.Cmd).Run
+      - os.Remove
+      - os.RemoveAll
+
+issues:
+  exclude-dirs:
+    - website
+    - vendor

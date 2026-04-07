@@ -3,10 +3,11 @@ package daemon
 import (
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 
 	"github.com/basecamp/omarchy-sync/internal/gitops"
 )
@@ -16,6 +17,9 @@ var execCommand = exec.Command
 const maxPushRetries = 3
 
 func (d *Daemon) processOutbound(changedPaths []string) error {
+	d.gitMu.Lock()
+	defer d.gitMu.Unlock()
+
 	staged, err := d.syncer.StageAll(changedPaths)
 	if err != nil {
 		return fmt.Errorf("staging files: %w", err)
@@ -43,7 +47,7 @@ func (d *Daemon) processOutbound(changedPaths []string) error {
 	for attempt := 1; attempt <= maxPushRetries; attempt++ {
 		err := d.git.Push()
 		if err == nil {
-			log.Printf("pushed: %s", message)
+			slog.Info("pushed changes", "message", message)
 			return nil
 		}
 
@@ -51,7 +55,7 @@ func (d *Daemon) processOutbound(changedPaths []string) error {
 			return fmt.Errorf("push: %w", err)
 		}
 
-		log.Printf("push rejected (attempt %d/%d), pulling and retrying", attempt, maxPushRetries)
+		slog.Warn("push rejected, pulling and retrying", "attempt", attempt, "maxRetries", maxPushRetries)
 
 		result, pullErr := d.merger.Pull()
 		if pullErr != nil {
@@ -68,7 +72,10 @@ func (d *Daemon) processOutbound(changedPaths []string) error {
 }
 
 func (d *Daemon) startOutboundLoop() {
+	d.wg.Add(1)
 	go func() {
+		defer d.wg.Done()
+		bo := newBackoff(5*time.Second, 2*time.Minute)
 		for {
 			select {
 			case <-d.stop:
@@ -78,7 +85,14 @@ func (d *Daemon) startOutboundLoop() {
 					return
 				}
 				if err := d.processOutbound(batch.Paths); err != nil {
-					log.Printf("outbound error: %v", err)
+					slog.Error("outbound sync failed", "error", err)
+					select {
+					case <-d.stop:
+						return
+					case <-time.After(bo.next()):
+					}
+				} else {
+					bo.reset()
 				}
 			}
 		}
