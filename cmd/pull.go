@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/basecamp/omarchy-sync/internal/daemon"
 	"github.com/basecamp/omarchy-sync/internal/domain"

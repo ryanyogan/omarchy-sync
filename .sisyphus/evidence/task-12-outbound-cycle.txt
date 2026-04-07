@@ -1,0 +1,15 @@
+=== RUN   TestOutboundCycle
+2026/04/07 12:36:59 initial pull to catch up with remote
+2026/04/07 12:37:00 pushed: sync: hyprland from billium
+2026/04/07 12:37:00 stop requested, shutting down
+--- PASS: TestOutboundCycle (0.74s)
+=== RUN   TestLockfilePreventsDuplicate
+--- PASS: TestLockfilePreventsDuplicate (0.00s)
+=== RUN   TestGracefulShutdown
+2026/04/07 12:37:00 initial pull to catch up with remote
+2026/04/07 12:37:00 stop requested, shutting down
+--- PASS: TestGracefulShutdown (0.23s)
+=== RUN   TestPollAndApplyNoError
+--- PASS: TestPollAndApplyNoError (0.04s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/daemon	1.020s

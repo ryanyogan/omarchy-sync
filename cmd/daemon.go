@@ -88,8 +88,7 @@ func runDaemon(cmd *cobra.Command, args []string) error {
 	defer pollTicker.Stop()
 
 	handleLocalChanges := func() {
-		staged, err := syncer.StageAll(allPaths)
-		if err != nil {
+		if _, err := syncer.StageAll(allPaths); err != nil {
 			log.Printf("daemon: stage error: %v", err)
 			return
 		}
@@ -114,7 +113,7 @@ func runDaemon(cmd *cobra.Command, args []string) error {
 			}
 			return
 		}
-		log.Printf("daemon: pushed %d files", len(staged))
+		log.Printf("daemon: pushed changes")
 	}
 
 	handleRemoteChanges := func() {
@@ -148,14 +147,14 @@ func runDaemon(cmd *cobra.Command, args []string) error {
 
 	for {
 		select {
-		case <-ctx.Done():
-			log.Println("daemon: shutting down")
-			return nil
 		case sig := <-sigCh:
 			log.Printf("daemon: received %s, shutting down", sig)
 			return nil
-		case paths := <-w.Events():
-			_ = paths
+		case batch, ok := <-w.Events():
+			if !ok {
+				return nil
+			}
+			_ = batch
 			handleLocalChanges()
 		case <-pollTicker.C:
 			handleRemoteChanges()
