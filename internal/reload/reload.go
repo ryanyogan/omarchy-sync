@@ -81,41 +81,7 @@ func (d *Dispatcher) ReloadForPathsWithHook(changedPaths []string, runHook bool)
 // ReloadForPaths deduplicates changed paths by component, executes reloads
 // (Hyprland first as compositor), then runs the post-sync hook if it exists.
 func (d *Dispatcher) ReloadForPaths(changedPaths []string) []error {
-	componentSet := make(map[domain.Component]bool)
-	componentFiles := make(map[domain.Component][]string)
-	for _, p := range changedPaths {
-		comp := d.ComponentForPath(p)
-		componentSet[comp] = true
-		componentFiles[comp] = append(componentFiles[comp], p)
-	}
-
-	var errs []error
-
-	ordered := []domain.Component{domain.ComponentHyprland, domain.ComponentWaybar}
-	for _, comp := range ordered {
-		if componentSet[comp] {
-			if err := d.reloadComponent(comp, componentFiles[comp]); err != nil {
-				errs = append(errs, err...)
-			}
-			delete(componentSet, comp)
-		}
-	}
-
-	for comp := range componentSet {
-		if err := d.reloadComponent(comp, componentFiles[comp]); err != nil {
-			errs = append(errs, err...)
-		}
-	}
-
-	hookPath := filepath.Join(d.HomeDir, ".config", "omarchy", "hooks", "post-sync")
-	if info, err := os.Stat(hookPath); err == nil && !info.IsDir() && info.Mode()&0111 != 0 {
-		args := append([]string{"post-sync"}, changedPaths...)
-		if err := runCommand(hookPath, args...); err != nil {
-			errs = append(errs, fmt.Errorf("post-sync hook: %w", err))
-		}
-	}
-
-	return errs
+	return d.ReloadForPathsWithHook(changedPaths, true)
 }
 
 // ComponentForPath returns the Component for an absolute path.

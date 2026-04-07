@@ -1,0 +1,45 @@
+=== RUN   TestComponentForPath
+=== RUN   TestComponentForPath//home/test/.config/hypr/bindings.conf
+=== RUN   TestComponentForPath//home/test/.config/hypr/hyprland.conf
+=== RUN   TestComponentForPath//home/test/.config/waybar/config.jsonc
+=== RUN   TestComponentForPath//home/test/.config/waybar/style.css
+=== RUN   TestComponentForPath//home/test/.config/walker/config.toml
+=== RUN   TestComponentForPath//home/test/.config/kitty/kitty.conf
+=== RUN   TestComponentForPath//home/test/.config/ghostty/config
+=== RUN   TestComponentForPath//home/test/.config/alacritty/alacritty.toml
+=== RUN   TestComponentForPath//home/test/.config/tmux/tmux.conf
+=== RUN   TestComponentForPath//home/test/.config/btop/btop.conf
+=== RUN   TestComponentForPath//home/test/.bashrc
+=== RUN   TestComponentForPath//home/test/.config/starship.toml
+=== RUN   TestComponentForPath//other/path/file.txt
+--- PASS: TestComponentForPath (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/hypr/bindings.conf (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/hypr/hyprland.conf (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/waybar/config.jsonc (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/waybar/style.css (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/walker/config.toml (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/kitty/kitty.conf (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/ghostty/config (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/alacritty/alacritty.toml (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/tmux/tmux.conf (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/btop/btop.conf (0.00s)
+    --- PASS: TestComponentForPath//home/test/.bashrc (0.00s)
+    --- PASS: TestComponentForPath//home/test/.config/starship.toml (0.00s)
+    --- PASS: TestComponentForPath//other/path/file.txt (0.00s)
+=== RUN   TestComponentForPath_TrailingSlashOnHome
+--- PASS: TestComponentForPath_TrailingSlashOnHome (0.00s)
+=== RUN   TestDeduplication
+--- PASS: TestDeduplication (0.00s)
+=== RUN   TestNoReloadForShellPaths
+--- PASS: TestNoReloadForShellPaths (0.00s)
+=== RUN   TestGracefulSkipMissingProcess
+2026/04/07 12:28:07 reload: kitty_nonexistent_process_xyz_12345 not running, skipping signal
+--- PASS: TestGracefulSkipMissingProcess (0.02s)
+=== RUN   TestAlacrittyTouchesFiles
+--- PASS: TestAlacrittyTouchesFiles (0.00s)
+=== RUN   TestPostSyncHookExecuted
+--- PASS: TestPostSyncHookExecuted (0.00s)
+=== RUN   TestPostSyncHookSkippedWhenMissing
+--- PASS: TestPostSyncHookSkippedWhenMissing (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/reload	0.026s
