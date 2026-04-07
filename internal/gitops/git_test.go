@@ -1,6 +1,8 @@
 package gitops
 
 import (
+	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -106,16 +108,35 @@ func TestPushRejectionNonFastForward(t *testing.T) {
 }
 
 func TestTimeout(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	defer ln.Close()
+
+	go func() {
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			// Hold connection open, never respond — forces git to hang
+			time.Sleep(time.Minute)
+			conn.Close()
+		}
+	}()
+
+	port := ln.Addr().(*net.TCPAddr).Port
 	dir := t.TempDir()
 	g := New(dir)
-	g.Timeout = 100 * time.Millisecond
+	g.Timeout = 500 * time.Millisecond
 
-	err := g.Clone("https://10.255.255.1/nonexistent.git")
-	if err == nil {
+	cloneErr := g.Clone(fmt.Sprintf("http://127.0.0.1:%d/test.git", port))
+	if cloneErr == nil {
 		t.Fatal("expected timeout error, got nil")
 	}
-	if !IsTimeout(err) {
-		t.Fatalf("expected ErrTimeout, got: %T: %v", err, err)
+	if !IsTimeout(cloneErr) {
+		t.Fatalf("expected ErrTimeout, got: %T: %v", cloneErr, cloneErr)
 	}
 }
 

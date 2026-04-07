@@ -61,6 +61,7 @@ func (g *Git) runWithTimeout(timeout time.Duration, args ...string) (string, err
 
 	cmd := exec.CommandContext(ctx, "git", args...)
 	cmd.Dir = g.RepoPath
+	cmd.WaitDelay = time.Second
 	if len(g.env) > 0 {
 		cmd.Env = append(cmd.Environ(), g.env...)
 	}
@@ -114,13 +115,13 @@ func parseConflictFiles(stderr string) []string {
 
 // Init initializes a new git repo at RepoPath.
 func (g *Git) Init() error {
-	_, err := g.run("init")
+	_, err := g.run("init", "--initial-branch=main")
 	return err
 }
 
 // InitBare initializes a bare git repo (for tests).
 func (g *Git) InitBare() error {
-	_, err := g.run("init", "--bare")
+	_, err := g.run("init", "--bare", "--initial-branch=main")
 	return err
 }
 
@@ -130,6 +131,7 @@ func (g *Git) Clone(url string) error {
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, "git", "clone", url, g.RepoPath)
+	cmd.WaitDelay = time.Second
 	if len(g.env) > 0 {
 		cmd.Env = append(cmd.Environ(), g.env...)
 	}

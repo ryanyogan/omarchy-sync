@@ -19,6 +19,15 @@
       "agent": "Sisyphus-Junior",
       "category": "quick",
       "updated_at": "2026-04-07T17:07:46.880Z"
+    },
+    "todo:4": {
+      "task_key": "todo:4",
+      "task_label": "4",
+      "task_title": "TOML Manifest Parser + Validation + Path Resolution",
+      "session_id": "ses_297130b33ffeswRY0kc0UBSE7E",
+      "agent": "Sisyphus-Junior",
+      "category": "deep",
+      "updated_at": "2026-04-07T17:15:58.064Z"
     }
   }
 }

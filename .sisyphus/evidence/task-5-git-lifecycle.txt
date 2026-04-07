@@ -1,0 +1,36 @@
+=== RUN   TestGitLifecycle
+--- PASS: TestGitLifecycle (0.04s)
+=== RUN   TestPushRejectionNonFastForward
+--- PASS: TestPushRejectionNonFastForward (0.06s)
+=== RUN   TestTimeout
+--- PASS: TestTimeout (1.50s)
+=== RUN   TestStatusParsing
+--- PASS: TestStatusParsing (0.01s)
+=== RUN   TestRevListCount
+--- PASS: TestRevListCount (0.07s)
+=== RUN   TestInitAndIsRepo
+--- PASS: TestInitAndIsRepo (0.00s)
+=== RUN   TestBranches
+--- PASS: TestBranches (0.02s)
+=== RUN   TestLog
+--- PASS: TestLog (0.02s)
+=== RUN   TestRemoteAddAndGetURL
+--- PASS: TestRemoteAddAndGetURL (0.01s)
+=== RUN   TestDiff
+--- PASS: TestDiff (0.01s)
+=== RUN   TestHeadHash
+--- PASS: TestHeadHash (0.01s)
+=== RUN   TestPullFastForward
+--- PASS: TestPullFastForward (0.06s)
+=== RUN   TestErrorTypes
+=== RUN   TestErrorTypes/ErrNotFastForward
+=== RUN   TestErrorTypes/ErrAuthFailed
+=== RUN   TestErrorTypes/ErrMergeConflict
+=== RUN   TestErrorTypes/ErrTimeout
+--- PASS: TestErrorTypes (0.00s)
+    --- PASS: TestErrorTypes/ErrNotFastForward (0.00s)
+    --- PASS: TestErrorTypes/ErrAuthFailed (0.00s)
+    --- PASS: TestErrorTypes/ErrMergeConflict (0.00s)
+    --- PASS: TestErrorTypes/ErrTimeout (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/gitops	1.821s
