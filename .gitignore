@@ -1,0 +1,9 @@
+# Binaries
+omarchy-sync
+*.test
+
+# Vendor
+vendor/
+
+# Go build cache
+.cache/

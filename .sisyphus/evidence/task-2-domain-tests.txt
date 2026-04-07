@@ -1,0 +1,30 @@
+=== RUN   TestConfigHome
+=== RUN   TestConfigHome/XDG_CONFIG_HOME_set
+=== RUN   TestConfigHome/XDG_CONFIG_HOME_unset
+--- PASS: TestConfigHome (0.00s)
+    --- PASS: TestConfigHome/XDG_CONFIG_HOME_set (0.00s)
+    --- PASS: TestConfigHome/XDG_CONFIG_HOME_unset (0.00s)
+=== RUN   TestDataHome
+=== RUN   TestDataHome/XDG_DATA_HOME_set
+=== RUN   TestDataHome/XDG_DATA_HOME_unset
+--- PASS: TestDataHome (0.00s)
+    --- PASS: TestDataHome/XDG_DATA_HOME_set (0.00s)
+    --- PASS: TestDataHome/XDG_DATA_HOME_unset (0.00s)
+=== RUN   TestExpandHome
+=== RUN   TestExpandHome/path_with_tilde
+=== RUN   TestExpandHome/path_without_tilde
+=== RUN   TestExpandHome/relative_path
+=== RUN   TestExpandHome/empty_path
+--- PASS: TestExpandHome (0.00s)
+    --- PASS: TestExpandHome/path_with_tilde (0.00s)
+    --- PASS: TestExpandHome/path_without_tilde (0.00s)
+    --- PASS: TestExpandHome/relative_path (0.00s)
+    --- PASS: TestExpandHome/empty_path (0.00s)
+=== RUN   TestComponentConstants
+--- PASS: TestComponentConstants (0.00s)
+=== RUN   TestTempFilePatterns
+--- PASS: TestTempFilePatterns (0.00s)
+=== RUN   TestReloadCommands
+--- PASS: TestReloadCommands (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/domain	0.002s

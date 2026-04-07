@@ -1,0 +1,44 @@
+=== TOML VALIDATION ===
+TOML VALID
+
+=== CATEGORY COVERAGE IN docs/path-manifest.md ===
+19
+
+=== monitors.conf APPEARANCES (should be in exclusions only) ===
+16:`monitors.conf` is the only machine-specific file and is excluded.
+33:| `~/.config/hypr/monitors.conf` | Machine-specific: display layout, resolution, refresh rate |
+240:| `~/.config/hypr/monitors.conf` | Display layout: resolution, refresh rate, position, scale |
+---
+25:  "~/.config/hypr/monitors.conf",  # machine-specific: display layout
+
+=== current/theme APPEARANCES (should be in exclusions only) ===
+48:`~/.config/omarchy/current/theme/waybar.css`. Do not sync it.
+66:`~/.config/mako/config` is a **symlink** to `~/.config/omarchy/current/theme/mako.ini`.
+123:| `~/.config/nvim/lua/plugins/theme.lua` | **Symlink** to `~/.config/omarchy/current/theme/neovim.lua` |
+183:| `~/.config/btop/themes/current.theme` | **Symlink** to `~/.config/omarchy/current/theme/btop.theme` |
+256:| `~/.config/omarchy/current/theme/` | Generated directory, entire subtree |
+258:| `~/.config/mako/config` | **Symlink** to `~/.config/omarchy/current/theme/mako.ini` |
+259:| `~/.config/btop/themes/current.theme` | **Symlink** to `~/.config/omarchy/current/theme/btop.theme` |
+260:| `~/.config/nvim/lua/plugins/theme.lua` | **Symlink** to `~/.config/omarchy/current/theme/neovim.lua` |
+331:1. `~/.config/mako/config` → `~/.config/omarchy/current/theme/mako.ini`
+332:2. `~/.config/btop/themes/current.theme` → `~/.config/omarchy/current/theme/btop.theme`
+333:3. `~/.config/nvim/lua/plugins/theme.lua` → `~/.config/omarchy/current/theme/neovim.lua`
+---
+
+=== SYMLINK COUNT IN docs/path-manifest.md ===
+17
+
+=== ALL 6 SYMLINKS PRESENT ===
+  FOUND: mako/config
+  FOUND: btop/themes/current.theme
+  FOUND: nvim/lua/plugins/theme.lua
+  FOUND: omarchy_themes.lua
+  FOUND: omarchy_background_selector.lua
+  FOUND: omarchy/current/background
+
+=== FORBIDDEN PATHS NOT IN SYNC LISTS ===
+Checking monitors.conf not in manifest.toml paths array...
+  All forbidden paths clean from sync lists
+
+=== MANIFEST.TOML CATEGORIES ===
+  13 categories: ['hyprland', 'waybar', 'walker', 'terminals', 'tmux', 'shell', 'neovim', 'git', 'devtools', 'apps', 'omarchy', 'scripts', 'packages']

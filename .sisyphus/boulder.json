@@ -1,0 +1,24 @@
+{
+  "active_plan": "/home/ryan/personal/omarchy-sync/.sisyphus/plans/omarchy-sync.md",
+  "started_at": "2026-04-07T16:36:10.624Z",
+  "session_ids": [
+    "ses_29763b08affepxNuL0eRZn4CWR",
+    "ses_29763b08affepxNuL0eRZn4CWR"
+  ],
+  "session_origins": {
+    "ses_29763b08affepxNuL0eRZn4CWR": "direct"
+  },
+  "plan_name": "omarchy-sync",
+  "agent": "atlas",
+  "task_sessions": {
+    "todo:1": {
+      "task_key": "todo:1",
+      "task_label": "1",
+      "task_title": "Go Project Scaffold + CLI Framework + Makefile",
+      "session_id": "ses_297315b59ffe7D3CAAScomgAWQ",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-04-07T17:07:46.880Z"
+    }
+  }
+}
