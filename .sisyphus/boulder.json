@@ -46,6 +46,23 @@
       "agent": "Sisyphus-Junior",
       "category": "deep",
       "updated_at": "2026-04-07T17:38:20.237Z"
+    },
+    "todo:15": {
+      "task_key": "todo:15",
+      "task_label": "15",
+      "task_title": "Systemd Service + sd_notify + Hook Integration",
+      "session_id": "ses_296f5be09ffezoEVkkIyeD1DTd",
+      "agent": "Sisyphus-Junior",
+      "category": "unspecified-high",
+      "updated_at": "2026-04-07T17:48:04.290Z"
+    },
+    "final-wave:f1": {
+      "task_key": "final-wave:f1",
+      "task_label": "F1",
+      "task_title": "**Plan Compliance Audit** — `oracle`",
+      "session_id": "ses_296ec4c36ffewUAUk3Me5VXtyV",
+      "agent": "oracle",
+      "updated_at": "2026-04-07T17:54:51.765Z"
     }
   }
 }

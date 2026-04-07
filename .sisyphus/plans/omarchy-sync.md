@@ -1290,7 +1290,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 12. Daemon State Machine — Outbound + Inbound Flows
+- [x] 12. Daemon State Machine — Outbound + Inbound Flows
 
   **What to do**:
   - Create `internal/daemon/` package
@@ -1410,7 +1410,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 13. CLI Commands — init, push, pull, status, diff, config, rm
+- [x] 13. CLI Commands — init, push, pull, status, diff, config, rm
 
   **What to do**:
   - Implement all `cmd/` subcommands:
@@ -1507,7 +1507,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 14. Bootstrap Flow — Clone, Apply, Install, Reload
+- [x] 14. Bootstrap Flow — Clone, Apply, Install, Reload
 
   **What to do**:
   - Create `internal/bootstrap/` package
@@ -1588,7 +1588,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 15. Systemd Service + sd_notify + Hook Integration
+- [x] 15. Systemd Service + sd_notify + Hook Integration
 
   **What to do**:
   - Create `omarchy-sync.service` systemd user unit:
@@ -1682,7 +1682,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 16. End-to-End Integration Tests
+- [x] 16. End-to-End Integration Tests
 
   **What to do**:
   - Create `e2e/` package with comprehensive integration tests
@@ -1774,19 +1774,19 @@ Max Concurrent: 4 (Waves 2, 3)
 
 > 4 review agents run in PARALLEL. ALL must APPROVE. Present consolidated results to user and get explicit "okay" before completing.
 
-- [ ] F1. **Plan Compliance Audit** — `oracle`
+- [x] F1. **Plan Compliance Audit** — `oracle`
   Read the plan end-to-end. For each "Must Have": verify implementation exists (`grep` for function, `go doc` for package, `git log` for commit). For each "Must NOT Have": search codebase for forbidden patterns (e.g., `omarchy-refresh-config` calls, writes to `~/.local/share/omarchy/`, hardcoded `~/.config/`). Check evidence files exist in `.sisyphus/evidence/`. Compare deliverables against plan.
   Output: `Must Have [N/N] | Must NOT Have [N/N] | Tasks [N/N] | VERDICT: APPROVE/REJECT`
 
-- [ ] F2. **Code Quality Review** — `unspecified-high`
+- [x] F2. **Code Quality Review** — `unspecified-high`
   Run `go build ./...` + `go vet ./...` + `go test ./...`. Review all `.go` files for: panics in production paths, missing error handling, goroutine leaks, unclosed file handles, hardcoded paths. Check AI slop: excessive comments, over-abstraction, generic names (`data`/`result`/`item`). Verify each package has `*_test.go`.
   Output: `Build [PASS/FAIL] | Vet [PASS/FAIL] | Tests [N pass/N fail] | Files [N clean/N issues] | VERDICT`
 
-- [ ] F3. **Real Manual QA** — `unspecified-high`
+- [x] F3. **Real Manual QA** — `unspecified-high`
   Start from clean state. Build binary. Execute EVERY QA scenario from EVERY task — follow exact steps, capture evidence. Test cross-task integration: modify a hypr config, verify daemon stages it, push, pull on second repo, verify merge. Test edge cases: rapid saves, large file rejection, daemon restart recovery. Save to `.sisyphus/evidence/final-qa/`.
   Output: `Scenarios [N/N pass] | Integration [N/N] | Edge Cases [N tested] | VERDICT`
 
-- [ ] F4. **Scope Fidelity Check** — `deep`
+- [x] F4. **Scope Fidelity Check** — `deep`
   For each task: read "What to do", read actual implementation. Verify 1:1 — everything in spec was built (no missing), nothing beyond spec was built (no creep). Check "Must NOT do" compliance. Detect cross-task contamination: Task N touching Task M's files. Flag unaccounted files.
   Output: `Tasks [N/N compliant] | Contamination [CLEAN/N issues] | Unaccounted [CLEAN/N files] | VERDICT`
 

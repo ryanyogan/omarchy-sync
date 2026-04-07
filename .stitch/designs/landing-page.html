@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Omarchy Sync | Streamlined Configuration Synchronization</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg-deep: #0a050f;--bg-charcoal: #150d1a;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --accent-violet: #8b5cf6;--accent-lime: #a3e635;--text-secondary: #94a3b8;
+        }
+        body {
+            background-color: var(--bg-deep);
+            color: #ffffff;
+            font-family: 'Roboto Flex', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .mono-text {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .linear-panel {
+            background: rgba(21, 13, 26, 0.8);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.4);
+        }
+        .linear-gradient-bg {
+            background: radial-gradient(circle at 50% -20%, rgba(139, 92, 246, 0.15) 0%, rgba(10, 5, 15, 0) 50%);
+        }
+        .linear-grid {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .shimmer-text {
+            background: linear-gradient(90deg, #fff, #94a3b8, #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="selection:bg-violet-500/30">
+<nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-[#0a050f]/80 backdrop-blur-md">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+<div class="flex items-center gap-8">
+<div class="text-sm font-semibold tracking-wider uppercase">Omarchy <span class="text-[var(--accent-violet)]">Sync</span></div>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-sm text-[var(--text-secondary)] hover:text-white transition-colors" href="#">Features</a>
+<a class="text-sm text-[var(--text-secondary)] hover:text-white transition-colors" href="#">Documentation</a>
+<a class="text-sm text-[var(--text-secondary)] hover:text-white transition-colors" href="#">Changelog</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<a class="text-sm text-[var(--text-secondary)] hover:text-white px-3 py-1.5 transition-colors" href="#">Log in</a>
+<button class="bg-[var(--accent-violet)] hover:brightness-110 text-white text-sm font-medium px-4 py-1.5 rounded-md transition-all shadow-lg shadow-violet-500/20">
+                Get Started
+            </button>
+</div>
+</div>
+</nav>
+<main class="relative overflow-hidden pt-16">
+<div class="absolute top-0 left-0 w-full h-[800px] linear-gradient-bg pointer-events-none"></div>
+<div class="absolute top-0 left-0 w-full h-[800px] linear-grid opacity-20 pointer-events-none"></div>
+<section class="max-w-7xl mx-auto px-6 pt-32 pb-24 grid lg:grid-cols-[1.2fr_0.8fr] gap-12 items-start relative z-10">
+<div class="space-y-10 max-w-2xl mt-0"> 
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-violet-500/20 bg-violet-500/5 text-xs font-medium text-[var(--accent-violet)]">
+<span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-violet)]"></span>
+                v2.4.0 Now Available
+            </div>
+<div class="space-y-6">
+<h1 class="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.1] shimmer-text">
+                    Sync your intent,<br/>not just your state.
+                </h1>
+<p class="text-[var(--text-secondary)] text-xl leading-relaxed">
+                    A streamlined synchronization engine for Hyprland, Waybar, and modern toolchains. Effortlessly bridge the gap between local configuration and global intent.
+                </p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-4">
+<div class="w-full sm:w-auto flex items-center gap-3 px-4 py-2.5 rounded-lg border border-white/10 bg-white/5 mono-text text-sm text-[var(--text-secondary)]">
+<span class="text-[var(--accent-violet)]">$</span>
+<code>curl -sS https://sync.omarchy.sh | sh</code>
+<span class="material-symbols-outlined text-xs ml-auto cursor-pointer hover:text-white">content_copy</span>
+</div>
+<button class="w-full sm:w-auto bg-white text-black text-sm font-semibold px-6 py-3 rounded-lg hover:bg-gray-200 transition-colors">
+                    Read the docs
+                </button>
+</div>
+</div>
+<div class="hidden lg:block mt-0"> 
+<div class="linear-panel rounded-xl p-1 relative">
+<div class="bg-[#0e0a14] rounded-lg p-6 mono-text text-xs leading-relaxed border border-white/5">
+<div class="flex items-center gap-2 mb-6">
+<div class="w-2.5 h-2.5 rounded-full bg-white/10"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-white/10"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-white/10"></div>
+<span class="ml-4 text-white/40">config/sync.yaml</span>
+</div>
+<div class="space-y-1">
+<p><span class="text-[var(--accent-violet)]">engine</span>: atomic_sync</p>
+<p><span class="text-[var(--accent-violet)]">profiles</span>:</p>
+<p class="pl-4"><span class="text-[var(--accent-lime)]">- workstation:</span></p>
+<p class="pl-8 text-white/60">targets: [hyprland, waybar, nvim]</p>
+<p class="pl-8 text-white/60">hooks: post_sync_reload</p>
+<p class="pl-4 mt-2"><span class="text-[var(--accent-lime)]">- remote:</span></p>
+<p class="pl-8 text-white/60">mode: headless</p>
+<p class="pl-8 text-white/60">transport: ssh_multiplex</p>
+<p class="mt-4 text-white/40">// Auto-reloading active</p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-[var(--accent-lime)]">✓</span>
+<span class="text-lime-500/80">Upstream synchronized (0.12s)</span>
+</div>
+</div>
+</div>
+<div class="absolute -bottom-6 -right-6 w-32 h-32 bg-violet-500/10 blur-3xl"></div>
+<div class="absolute -top-6 -left-6 w-32 h-32 bg-lime-500/10 blur-3xl"></div>
+</div>
+</div>
+</section>
+<section class="max-w-7xl mx-auto px-6 py-32">
+<div class="mb-16">
+<h2 class="text-3xl font-semibold mb-4">Supported Integrations</h2>
+<p class="text-[var(--text-secondary)]">Deep, native support for the core components of your workflow.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+<div class="md:col-span-8 linear-panel rounded-2xl p-8 group hover:border-violet-500/30 transition-all">
+<div class="flex flex-col h-full">
+<div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-6 text-[var(--accent-violet)]">
+<span class="material-symbols-outlined">auto_awesome_motion</span>
+</div>
+<h3 class="text-xl font-medium mb-3">Hyprland &amp; Wayland</h3>
+<p class="text-[var(--text-secondary)] mb-8">Manage complex workspace layouts and monitor configurations across multiple machines without breaking your session. Atomic updates ensure zero downtime.</p>
+<div class="mt-auto flex gap-4 text-xs mono-text text-white/40">
+<span>#workspace-sync</span>
+<span>#monitors</span>
+<span>#gestures</span>
+</div>
+</div>
+</div>
+<div class="md:col-span-4 linear-panel rounded-2xl p-8 group hover:border-lime-500/30 transition-all">
+<div class="w-10 h-10 rounded-lg bg-lime-500/10 flex items-center justify-center mb-6 text-[var(--accent-lime)]">
+<span class="material-symbols-outlined">code</span>
+</div>
+<h3 class="text-xl font-medium mb-3">Neovim</h3>
+<p class="text-[var(--text-secondary)]">Sync plugins, LSPs, and custom Lua configs with perfect parity.</p>
+</div>
+<div class="md:col-span-4 linear-panel rounded-2xl p-8 group hover:border-violet-500/30 transition-all">
+<div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-6 text-[var(--accent-violet)]">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<h3 class="text-xl font-medium mb-3">Shell &amp; Aliases</h3>
+<p class="text-[var(--text-secondary)]">Consistent aliases and env vars across Zsh and Fish.</p>
+</div>
+<div class="md:col-span-8 linear-panel rounded-2xl p-8 group hover:border-white/20 transition-all flex flex-col md:flex-row gap-8 items-center">
+<div class="flex-1">
+<div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center mb-6 text-white/60">
+<span class="material-symbols-outlined">settings_input_component</span>
+</div>
+<h3 class="text-xl font-medium mb-3">Developer Toolchain</h3>
+<p class="text-[var(--text-secondary)]">From Docker to Git global settings, unify your entire development environment with a single source of truth.</p>
+</div>
+<div class="flex-shrink-0 grid grid-cols-2 gap-2">
+<div class="w-16 h-16 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-white/20 mono-text text-xs">Git</div>
+<div class="w-16 h-16 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-white/20 mono-text text-xs">SSH</div>
+<div class="w-16 h-16 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-white/20 mono-text text-xs">ENV</div>
+<div class="w-16 h-16 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-white/20 mono-text text-xs">TMUX</div>
+</div>
+</div>
+</div>
+</section>
+<section class="max-w-7xl mx-auto px-6 py-24">
+<div class="linear-panel rounded-3xl p-12 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-1/2 h-full bg-violet-500/5 blur-[120px] pointer-events-none"></div>
+<div class="relative z-10 text-center max-w-2xl mx-auto mb-20">
+<h2 class="text-3xl font-semibold mb-4">Architecture</h2>
+<p class="text-[var(--text-secondary)]">An intent-driven synchronization loop designed for safety, performance, and cross-platform reliability.</p>
+</div>
+<div class="flex flex-col md:flex-row items-center justify-between gap-8 relative max-w-4xl mx-auto">
+<div class="flex flex-col items-center gap-4">
+<div class="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/40 text-3xl">laptop_mac</span>
+</div>
+<span class="text-xs mono-text uppercase tracking-widest text-white/40">Local Machine</span>
+</div>
+<div class="hidden md:block flex-1 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent relative">
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 px-2 bg-[var(--bg-charcoal)] text-[10px] mono-text text-[var(--accent-violet)]">OMSYNC_LINK</div>
+</div>
+<div class="flex flex-col items-center gap-4">
+<div class="w-24 h-24 rounded-full border border-violet-500/20 bg-violet-500/5 flex items-center justify-center shadow-[0_0_40px_rgba(139,92,246,0.1)]">
+<span class="material-symbols-outlined text-[var(--accent-violet)] text-4xl">hub</span>
+</div>
+<span class="text-xs mono-text uppercase tracking-widest text-[var(--accent-violet)]">Central Vault</span>
+</div>
+<div class="hidden md:block flex-1 h-px bg-gradient-to-r from-transparent via-lime-500/40 to-transparent relative">
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 px-2 bg-[var(--bg-charcoal)] text-[10px] mono-text text-[var(--accent-lime)]">DELTA_PULL</div>
+</div>
+<div class="flex flex-col items-center gap-4">
+<div class="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/40 text-3xl">dns</span>
+</div>
+<span class="text-xs mono-text uppercase tracking-widest text-white/40">Remote Cluster</span>
+</div>
+</div>
+</div>
+</section>
+<section class="max-w-7xl mx-auto px-6 py-24">
+<div class="flex items-end justify-between mb-12">
+<div class="space-y-2">
+<h2 class="text-3xl font-semibold">Command Palette</h2>
+<p class="text-[var(--text-secondary)]">A minimalist CLI designed for speed.</p>
+</div>
+<a class="text-sm text-[var(--accent-violet)] hover:brightness-125 flex items-center gap-1" href="#">
+                View CLI Reference <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="bg-[#0e0a14] border border-white/5 rounded-xl p-6 mono-text text-sm group">
+<div class="flex justify-between items-center mb-4 text-white/40 text-xs">
+<span>OMSYNC STATUS</span>
+<span class="group-hover:text-white transition-colors cursor-pointer">?</span>
+</div>
+<div class="space-y-1">
+<p class="text-[var(--accent-violet)]">$ omsync status</p>
+<p class="text-white/60">&gt; Scanning .config/hypr ... <span class="text-[var(--accent-lime)]">Clean</span></p>
+<p class="text-white/60">&gt; Checking remote origin ... <span class="text-[var(--accent-violet)]">1 Delta</span></p>
+</div>
+</div>
+<div class="bg-[#0e0a14] border border-white/5 rounded-xl p-6 mono-text text-sm group">
+<div class="flex justify-between items-center mb-4 text-white/40 text-xs">
+<span>OMSYNC PUSH</span>
+<span class="group-hover:text-white transition-colors cursor-pointer">?</span>
+</div>
+<div class="space-y-1">
+<p class="text-[var(--accent-violet)]">$ omsync push "Updated keybinds"</p>
+<p class="text-white/60">&gt; Encrypting payload...</p>
+<p class="text-white/60">&gt; Pushed to main (0x8f2a1b)</p>
+</div>
+</div>
+</div>
+</section>
+<section class="max-w-7xl mx-auto px-6 py-32">
+<div class="linear-panel rounded-[2.5rem] p-16 text-center relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-full linear-grid opacity-10 pointer-events-none"></div>
+<div class="relative z-10 max-w-xl mx-auto space-y-8">
+<h2 class="text-4xl font-semibold tracking-tight">Ready to streamline your workflow?</h2>
+<p class="text-[var(--text-secondary)] text-lg">Join the hundreds of developers orchestrating their environments with Omarchy Sync.</p>
+<div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+<button class="bg-[var(--accent-violet)] hover:brightness-110 text-white font-medium px-8 py-3 rounded-lg transition-all shadow-xl shadow-violet-500/20">
+                        Start for free
+                    </button>
+<button class="bg-white/5 hover:bg-white/10 text-white border border-white/10 font-medium px-8 py-3 rounded-lg transition-all">
+                        Schedule a demo
+                    </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="border-t border-white/5 py-12">
+<div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+<div>
+<div class="text-sm font-semibold tracking-wider uppercase mb-2">Omarchy Sync</div>
+<p class="text-xs text-[var(--text-secondary)]">Precision configuration management for the modern engineer.</p>
+</div>
+<div class="flex gap-8 text-xs text-[var(--text-secondary)] font-medium">
+<a class="hover:text-white transition-colors" href="#">Privacy</a>
+<a class="hover:text-white transition-colors" href="#">Terms</a>
+<a class="hover:text-white transition-colors" href="#">Security</a>
+<a class="hover:text-white transition-colors" href="#">Twitter</a>
+<a class="hover:text-white transition-colors" href="#">GitHub</a>
+</div>
+<div class="text-xs text-white/20 mono-text">
+            © 2024 OMARCHY_SYNC.STABLE
+        </div>
+</div>
+</footer>
+
+</body></html>
