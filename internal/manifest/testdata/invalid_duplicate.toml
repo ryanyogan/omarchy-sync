@@ -1,0 +1,16 @@
+[settings]
+max_file_size_mb = 1
+debounce_ms = 500
+poll_interval_minutes = 5
+
+[categories.alpha]
+enabled = true
+description = "First category"
+reload = "none"
+paths = ["~/.bashrc"]
+
+[categories.beta]
+enabled = true
+description = "Second category with duplicate"
+reload = "none"
+paths = ["~/.bashrc"]

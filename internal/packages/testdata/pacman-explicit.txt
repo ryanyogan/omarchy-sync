@@ -1,0 +1,7 @@
+base
+base-devel
+fd
+git
+go
+neovim
+ripgrep

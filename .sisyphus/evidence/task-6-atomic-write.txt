@@ -1,0 +1,24 @@
+=== RUN   TestAtomicWrite
+--- PASS: TestAtomicWrite (0.00s)
+=== RUN   TestSymlinkSkipped
+--- PASS: TestSymlinkSkipped (0.00s)
+=== RUN   TestOversizeRejected
+--- PASS: TestOversizeRejected (0.00s)
+=== RUN   TestHashTrackerLoopSuppression
+--- PASS: TestHashTrackerLoopSuppression (0.00s)
+=== RUN   TestRepoPathMapping
+--- PASS: TestRepoPathMapping (0.00s)
+=== RUN   TestMissingParentDirsCreated
+--- PASS: TestMissingParentDirsCreated (0.00s)
+=== RUN   TestTempFileSkipped
+--- PASS: TestTempFileSkipped (0.00s)
+=== RUN   TestMissingFileSkipped
+--- PASS: TestMissingFileSkipped (0.00s)
+=== RUN   TestStageAll
+--- PASS: TestStageAll (0.00s)
+=== RUN   TestApplyPreservesExistingPermissions
+--- PASS: TestApplyPreservesExistingPermissions (0.00s)
+=== RUN   TestApplyUpdatesHashTracker
+--- PASS: TestApplyUpdatesHashTracker (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/sync	0.004s

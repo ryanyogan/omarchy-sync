@@ -227,7 +227,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ## TODOs
 
-- [ ] 1. Go Project Scaffold + CLI Framework + Makefile
+- [x] 1. Go Project Scaffold + CLI Framework + Makefile
 
   **What to do**:
   - Initialize Go module: `go mod init github.com/basecamp/omarchy-sync` (or appropriate module path)
@@ -316,7 +316,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 2. Core Domain Types + Constants
+- [x] 2. Core Domain Types + Constants
 
   **What to do**:
   - Create `internal/domain/` package with types used across the codebase
@@ -406,7 +406,7 @@ Max Concurrent: 4 (Waves 2, 3)
 
 ---
 
-- [ ] 3. Path Manifest Document (Investigation Deliverable)
+- [x] 3. Path Manifest Document (Investigation Deliverable)
 
   **What to do**:
   - Create `docs/path-manifest.md` with the complete investigation output

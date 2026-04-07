@@ -1,0 +1,40 @@
+=== BUILD TEST ===
+BUILD OK
+
+=== HELP OUTPUT ===
+omarchy-sync is a daemon and CLI for syncing Omarchy Linux desktop
+configuration via git. It watches for changes, commits them, and
+synchronizes across machines.
+
+Usage:
+  omarchy-sync [command]
+
+Available Commands:
+  completion  Generate the autocompletion script for the specified shell
+  config      Manage configuration
+  daemon      Run as daemon
+  diff        Show differences between local and remote
+  help        Help about any command
+  init        Initialize omarchy-sync repository
+  pull        Pull remote changes and apply locally
+  push        Push local changes to remote
+  rm          Remove files from sync
+  status      Show sync status
+
+Flags:
+  -h, --help   help for omarchy-sync
+
+Use "omarchy-sync [command] --help" for more information about a command.
+
+=== PUSH COMMAND TEST ===
+not implemented
+exit: 1
+
+=== MAKE TARGETS ===
+go build -o omarchy-sync .
+go test ./...
+?   	github.com/basecamp/omarchy-sync	[no test files]
+?   	github.com/basecamp/omarchy-sync/cmd	[no test files]
+ok  	github.com/basecamp/omarchy-sync/internal/domain	(cached)
+go vet ./...
+MAKE OK

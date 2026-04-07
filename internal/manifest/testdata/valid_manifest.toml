@@ -1,0 +1,17 @@
+[settings]
+max_file_size_mb = 1
+debounce_ms = 500
+poll_interval_minutes = 5
+
+[categories.hyprland]
+enabled = true
+description = "Test hyprland"
+reload = "hyprland"
+paths = ["~/.config/hypr/bindings.conf"]
+exclude = ["~/.config/hypr/monitors.conf"]
+
+[categories.shell]
+enabled = false
+description = "Test shell"
+reload = "none"
+paths = ["~/.bashrc"]
