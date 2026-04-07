@@ -1,0 +1,32 @@
+=== RUN   TestConflictCreatesBranchPreservesOurs
+--- PASS: TestConflictCreatesBranchPreservesOurs (0.12s)
+=== RUN   TestConflictBranchListedAfterConflict
+--- PASS: TestConflictBranchListedAfterConflict (0.12s)
+=== RUN   TestNonConflictingChangesNoConflict
+--- PASS: TestNonConflictingChangesNoConflict (0.10s)
+=== RUN   TestPackageSetUnionMerge
+--- PASS: TestPackageSetUnionMerge (0.21s)
+=== RUN   TestPackageDiffDetectsNewPackages
+--- PASS: TestPackageDiffDetectsNewPackages (0.00s)
+=== RUN   TestPackageWriteAndReadRoundTrip
+--- PASS: TestPackageWriteAndReadRoundTrip (0.00s)
+=== RUN   TestFullTwoMachineSyncCycle
+--- PASS: TestFullTwoMachineSyncCycle (0.09s)
+=== RUN   TestModificationPropagates
+--- PASS: TestModificationPropagates (0.09s)
+=== RUN   TestNewFileAdded
+--- PASS: TestNewFileAdded (0.09s)
+=== RUN   TestLargeFileRejected
+--- PASS: TestLargeFileRejected (0.05s)
+=== RUN   TestDeletedFileNotResurrected
+--- PASS: TestDeletedFileNotResurrected (0.11s)
+=== RUN   TestUpdateRecovery
+--- PASS: TestUpdateRecovery (0.10s)
+=== RUN   TestUpdateRecoveryNoChangeWhenMatching
+--- PASS: TestUpdateRecoveryNoChangeWhenMatching (0.05s)
+=== RUN   TestUpdateRecoveryMultipleFiles
+--- PASS: TestUpdateRecoveryMultipleFiles (0.08s)
+=== RUN   TestSignalFilePath
+--- PASS: TestSignalFilePath (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/e2e	1.205s

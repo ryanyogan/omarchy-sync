@@ -1,0 +1,1 @@
+ok  	github.com/basecamp/omarchy-sync/e2e	2.257s
