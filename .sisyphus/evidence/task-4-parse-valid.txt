@@ -1,0 +1,22 @@
+=== RUN   TestLoadValidManifest
+--- PASS: TestLoadValidManifest (0.00s)
+=== RUN   TestLoadInvalidTOML
+--- PASS: TestLoadInvalidTOML (0.00s)
+=== RUN   TestAllPathsOnlyEnabled
+--- PASS: TestAllPathsOnlyEnabled (0.00s)
+=== RUN   TestGlobExpansion
+--- PASS: TestGlobExpansion (0.00s)
+=== RUN   TestXDGRespected
+--- PASS: TestXDGRespected (0.00s)
+=== RUN   TestSymlinkExclusion
+--- PASS: TestSymlinkExclusion (0.00s)
+=== RUN   TestTempFileFiltered
+--- PASS: TestTempFileFiltered (0.00s)
+=== RUN   TestDuplicatePathsError
+--- PASS: TestDuplicatePathsError (0.00s)
+=== RUN   TestCategoryForPath
+--- PASS: TestCategoryForPath (0.00s)
+=== RUN   TestReloadComponentForPath
+--- PASS: TestReloadComponentForPath (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/manifest	(cached)

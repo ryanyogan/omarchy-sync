@@ -1,0 +1,28 @@
+=== RUN   TestDiffAdditionsOnly
+--- PASS: TestDiffAdditionsOnly (0.00s)
+=== RUN   TestDiffNoRemovals
+--- PASS: TestDiffNoRemovals (0.00s)
+=== RUN   TestDiffAllTypes
+--- PASS: TestDiffAllTypes (0.00s)
+=== RUN   TestDiffIsEmpty
+--- PASS: TestDiffIsEmpty (0.00s)
+=== RUN   TestSetUnionMerge
+--- PASS: TestSetUnionMerge (0.00s)
+=== RUN   TestMergeAllTypes
+--- PASS: TestMergeAllTypes (0.00s)
+=== RUN   TestMergeEmptyLists
+--- PASS: TestMergeEmptyLists (0.00s)
+=== RUN   TestInstallCommandsGeneration
+--- PASS: TestInstallCommandsGeneration (0.00s)
+=== RUN   TestInstallCommandsEmpty
+--- PASS: TestInstallCommandsEmpty (0.00s)
+=== RUN   TestFlatpakInstallCommands
+--- PASS: TestFlatpakInstallCommands (0.00s)
+=== RUN   TestCaptureFromFiles
+--- PASS: TestCaptureFromFiles (0.00s)
+=== RUN   TestWriteToFiles
+--- PASS: TestWriteToFiles (0.00s)
+=== RUN   TestWriteToFilesEmptyList
+--- PASS: TestWriteToFilesEmptyList (0.00s)
+PASS
+ok  	github.com/basecamp/omarchy-sync/internal/packages	0.002s
